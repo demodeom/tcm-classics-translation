@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>章节目录 · 典籍译馆</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  :root{
+    --ink:#1e2227;
+    --ink-2:#565d66;
+    --ink-3:#8b929b;
+    --paper:#fbf9f5;
+    --paper-2:#f2eee5;
+    --card:#ffffff;
+    --accent:#a4402f;
+    --accent-soft:#f5e9e5;
+    --line:#e8e3d9;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--paper);
+    background-image:radial-gradient(rgba(30,34,39,.035) 1px, transparent 1px);
+    background-size:24px 24px;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  /* ---------- 容器：可靠居中 + 左右留白 ---------- */
+  .container{
+    width:100%;
+    max-width:1440px;
+    margin-left:auto;
+    margin-right:auto;
+    padding-left:32px;
+    padding-right:32px;
+  }
+  @media (min-width:1600px){
+    .container{ max-width:1560px; }
+  }
+  @media (min-width:1920px){
+    .container{ max-width:1760px; padding-left:40px; padding-right:40px; }
+  }
+  @media (min-width:2200px){
+    .container{ max-width:2000px; padding-left:48px; padding-right:48px; }
+  }
+  @media (max-width:720px){
+    .container{ padding-left:20px; padding-right:20px; }
+  }
+
+  /* ---------- 导航 ---------- */
+  .nav{
+    position:sticky; top:0; z-index:60;
+    background:rgba(251,249,245,.92);
+    backdrop-filter:blur(14px) saturate(180%);
+    -webkit-backdrop-filter:blur(14px) saturate(180%);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    height:68px;
+    display:flex;
+    align-items:center;
+    gap:24px;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--serif);
+    font-size:1.22rem;
+    font-weight:700;
+    letter-spacing:.06em;
+    color:var(--ink);
+    text-decoration:none;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .seal{
+    width:30px; height:30px;
+    border-radius:8px;
+    background:var(--accent);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif);
+    font-size:.98rem;
+    line-height:1;
+    box-shadow:0 3px 10px -3px rgba(164,64,47,.65);
+    flex-shrink:0;
+  }
+  .menu{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .menu a{
+    font-size:.92rem;
+    color:var(--ink-2);
+    text-decoration:none;
+    padding:8px 15px;
+    border-radius:9px;
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .menu a:hover{ background:var(--accent-soft); color:var(--accent); }
+  .menu a.active{ color:var(--accent); font-weight:600; }
+
+  .btn-ghost{
+    padding:8px 18px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-2);
+    font-size:.88rem;
+    text-decoration:none;
+    transition:.2s;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .btn-ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+  /* ---------- 面包屑 ---------- */
+  .crumbs{
+    padding-top:22px;
+    padding-bottom:6px;
+    font-size:.82rem;
+    color:var(--ink-3);
+  }
+  .crumbs-inner{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .crumbs a{
+    color:var(--ink-2);
+    text-decoration:none;
+    transition:.2s;
+  }
+  .crumbs a:hover{ color:var(--accent); }
+  .crumbs span{ color:var(--ink-3); }
+  .crumbs .current{ color:var(--ink-2); }
+
+  /* ---------- 书籍头部 ---------- */
+  .book-head{
+    position:relative;
+    overflow:hidden;
+    padding-top:20px;
+    padding-bottom:40px;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(900px 420px at 50% -20%, rgba(164,64,47,.07), transparent 70%),
+      linear-gradient(180deg, #fffdf9 0%, var(--paper) 100%);
+  }
+  .book-head::after{
+    content:"目";
+    position:absolute;
+    right:1%;
+    top:50%;
+    transform:translateY(-50%);
+    font-family:var(--serif);
+    font-size:clamp(13rem, 18vw, 24rem);
+    line-height:1;
+    color:rgba(164,64,47,.035);
+    pointer-events:none;
+    user-select:none;
+    z-index:0;
+  }
+  .book-head > .container{
+    position:relative;
+    z-index:1;
+  }
+
+  .book-grid{
+    display:grid;
+    grid-template-columns:minmax(0, 1.15fr) minmax(0, .85fr);
+    gap:44px;
+    align-items:center;
+  }
+
+  .book-main{ min-width:0; }
+
+  .book-badges{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  .cat-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:32px;
+    padding:4px 10px;
+    border-radius:7px;
+    font-family:var(--serif);
+    font-size:.8rem;
+    font-weight:700;
+    background:#e3eef0;
+    color:#2f5560;
+  }
+  .soft-tag{
+    font-size:.74rem;
+    padding:4px 10px;
+    border-radius:999px;
+    background:var(--paper-2);
+    color:var(--ink-2);
+  }
+  .soft-tag.highlight{
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+
+  .book-title{
+    font-family:var(--serif);
+    font-size:clamp(2rem, 3.4vw, 3rem);
+    font-weight:700;
+    letter-spacing:.06em;
+    line-height:1.2;
+  }
+  .book-sub{
+    margin-top:8px;
+    font-family:var(--serif);
+    font-size:.98rem;
+    color:var(--ink-2);
+    letter-spacing:.04em;
+  }
+  .book-intro{
+    margin-top:14px;
+    max-width:620px;
+    font-size:.92rem;
+    line-height:1.8;
+    color:var(--ink-2);
+  }
+
+  .meta-line{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 24px;
+    margin-top:20px;
+    font-size:.84rem;
+    color:var(--ink-3);
+  }
+  .meta-line b{
+    color:var(--ink-2);
+    font-weight:600;
+  }
+
+  .head-actions{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:22px;
+  }
+  .btn-primary{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    height:42px;
+    padding:0 22px;
+    border-radius:11px;
+    border:none;
+    background:var(--accent);
+    color:#fff;
+    font-family:var(--sans);
+    font-size:.9rem;
+    font-weight:600;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.2s;
+    box-shadow:0 12px 26px -16px rgba(164,64,47,.7);
+  }
+  .btn-primary:hover{ background:#8d3626; }
+
+  .btn-secondary{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    height:42px;
+    padding:0 18px;
+    border-radius:11px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-2);
+    font-size:.86rem;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .btn-secondary:hover{
+    border-color:rgba(164,64,47,.35);
+    color:var(--accent);
+  }
+
+  /* 右侧统计/切换 */
+  .book-side{
+    display:grid;
+    gap:12px;
+    justify-self:end;
+    width:100%;
+    max-width:460px;
+  }
+
+  .book-switch{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    box-shadow:0 18px 44px -36px rgba(30,34,39,.35);
+  }
+  .book-switch label{
+    font-size:.78rem;
+    color:var(--ink-3);
+    letter-spacing:.06em;
+    white-space:nowrap;
+  }
+  .book-switch select{
+    flex:1;
+    min-width:0;
+    height:36px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:0 28px 0 10px;
+    font-size:.84rem;
+    font-family:var(--sans);
+    color:var(--ink);
+    background-color:#fff;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b929b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 9px center;
+    appearance:none;
+    -webkit-appearance:none;
+    outline:none;
+    cursor:pointer;
+  }
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:10px;
+  }
+  .stat-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    min-width:0;
+  }
+  .stat-card b{
+    display:block;
+    font-family:var(--serif);
+    font-size:1.45rem;
+    line-height:1.2;
+    font-weight:700;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .stat-card b .unit{
+    font-size:.75rem;
+    font-weight:400;
+    color:var(--ink-3);
+    margin-left:2px;
+  }
+  .stat-card span{
+    display:block;
+    margin-top:4px;
+    font-size:.73rem;
+    letter-spacing:.05em;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+
+  .overall-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px 18px;
+  }
+  .overall-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:10px;
+  }
+  .overall-row b{
+    font-family:var(--serif);
+    font-size:1.45rem;
+    font-weight:700;
+    line-height:1;
+  }
+  .overall-row span{
+    font-size:.78rem;
+    color:var(--ink-3);
+  }
+  .overall-bar{
+    height:6px;
+    border-radius:99px;
+    background:#eee9e0;
+    overflow:hidden;
+  }
+  .overall-bar i{
+    display:block;
+    height:100%;
+    border-radius:99px;
+    background:linear-gradient(90deg, #3d5f66, #213439);
+    transition:width .3s;
+  }
+
+  /* ---------- 视图切换 ---------- */
+  .view{ display:block; }
+  .view.hidden{ display:none; }
+
+  /* ---------- 目录主体 ---------- */
+  .catalog-body{
+    position:relative;
+    padding-top:28px;
+    padding-bottom:88px;
+  }
+  .catalog-body::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(620px 420px at 4% 18%, rgba(164,64,47,.04), transparent 70%),
+      radial-gradient(620px 420px at 96% 82%, rgba(74,107,122,.05), transparent 70%);
+    pointer-events:none;
+  }
+  .catalog-body > .container{
+    position:relative;
+    z-index:1;
+  }
+
+  .catalog-layout{
+    display:grid;
+    grid-template-columns:252px minmax(0, 1fr);
+    gap:32px;
+    align-items:start;
+  }
+
+  /* 侧栏 */
+  .sidebar{
+    position:sticky;
+    top:88px;
+    display:grid;
+    gap:16px;
+    min-width:0;
+  }
+  .side-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+  }
+  .side-card h3{
+    font-family:var(--serif);
+    font-size:.98rem;
+    font-weight:700;
+    letter-spacing:.05em;
+    margin-bottom:12px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .group-list{
+    display:grid;
+    gap:2px;
+  }
+  .group-link{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:9px 10px;
+    border-radius:9px;
+    font-size:.86rem;
+    color:var(--ink-2);
+    text-decoration:none;
+    cursor:pointer;
+    transition:.2s;
+    border:1px solid transparent;
+    background:none;
+    width:100%;
+    text-align:left;
+    font-family:var(--sans);
+  }
+  .group-link:hover{
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .group-link.active{
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-weight:600;
+    border-color:rgba(164,64,47,.16);
+  }
+  .group-link .count{
+    font-size:.77rem;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+  .group-link:hover .count,
+  .group-link.active .count{ color:var(--accent); }
+
+  .status-list{
+    display:grid;
+    gap:4px;
+  }
+  .status-link{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:8px 10px;
+    border-radius:9px;
+    font-size:.85rem;
+    color:var(--ink-2);
+    background:none;
+    border:none;
+    width:100%;
+    cursor:pointer;
+    transition:.2s;
+    font-family:var(--sans);
+  }
+  .status-link:hover,
+  .status-link.active{
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-weight:600;
+  }
+  .status-link .count{
+    font-size:.76rem;
+    color:var(--ink-3);
+  }
+  .status-link.active .count{ color:var(--accent); }
+
+  .tip-card{
+    background:linear-gradient(150deg, #fff 0%, #faf6ef 100%);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px 18px;
+    font-size:.8rem;
+    line-height:1.75;
+    color:var(--ink-2);
+  }
+  .tip-card b{
+    color:var(--accent);
+    font-weight:600;
+  }
+
+  /* 主区域 */
+  .main-col{ min-width:0; }
+
+  .main-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  .main-head h2{
+    font-family:var(--serif);
+    font-size:1.55rem;
+    font-weight:700;
+    letter-spacing:.04em;
+    line-height:1.3;
+  }
+  .main-head p{
+    margin-top:5px;
+    font-size:.82rem;
+    color:var(--ink-3);
+  }
+  .head-badge{
+    font-size:.74rem;
+    padding:5px 12px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid var(--line);
+    color:var(--ink-2);
+    white-space:nowrap;
+  }
+
+  /* 工具栏 */
+  .toolbar{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+    box-shadow:0 18px 44px -38px rgba(30,34,39,.35);
+  }
+
+  .tb-search{
+    position:relative;
+    flex:1 1 220px;
+    max-width:340px;
+  }
+  .tb-search svg{
+    position:absolute;
+    left:12px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--ink-3);
+    pointer-events:none;
+  }
+  .tb-search input{
+    width:100%;
+    height:38px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:0 12px 0 34px;
+    font-size:.84rem;
+    font-family:var(--sans);
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+    transition:.2s;
+  }
+  .tb-search input:focus{
+    border-color:rgba(164,64,47,.4);
+    box-shadow:0 0 0 3px rgba(164,64,47,.08);
+  }
+  .tb-search input::placeholder{ color:var(--ink-3); }
+
+  .tb-right{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .tb-select{
+    height:38px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:0 30px 0 12px;
+    font-size:.8rem;
+    font-family:var(--sans);
+    color:var(--ink-2);
+    background-color:#fff;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b929b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 10px center;
+    appearance:none;
+    -webkit-appearance:none;
+    cursor:pointer;
+    outline:none;
+  }
+  .tb-select:hover{ border-color:rgba(164,64,47,.35); }
+
+  .view-toggle{
+    display:flex;
+    align-items:center;
+    background:var(--paper-2);
+    border-radius:10px;
+    padding:3px;
+    gap:2px;
+  }
+  .view-toggle button{
+    border:none;
+    background:transparent;
+    height:32px;
+    padding:0 12px;
+    border-radius:8px;
+    font-size:.78rem;
+    font-family:var(--sans);
+    color:var(--ink-2);
+    cursor:pointer;
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .view-toggle button.active{
+    background:#fff;
+    color:var(--accent);
+    font-weight:600;
+    box-shadow:0 2px 6px -2px rgba(0,0,0,.12);
+  }
+
+  .result-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+    font-size:.8rem;
+    color:var(--ink-3);
+  }
+  .result-bar b{ color:var(--ink-2); }
+
+  /* 目录分组 */
+  .group-block{ margin-bottom:26px; }
+  .group-block:last-child{ margin-bottom:0; }
+
+  .group-title{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:12px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .group-title .gt-name{
+    font-family:var(--serif);
+    font-size:1.18rem;
+    font-weight:700;
+    letter-spacing:.04em;
+    color:var(--ink);
+  }
+  .group-title .gt-meta{
+    font-size:.78rem;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+  .group-title .gt-line{
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg, var(--line), transparent);
+  }
+
+  /* 目录卡片模式 */
+  .dir-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));
+    gap:12px;
+  }
+
+  .dir-card{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 15px;
+    cursor:pointer;
+    transition:transform .22s cubic-bezier(.2,.8,.3,1),
+               box-shadow .22s, border-color .22s;
+    min-width:0;
+    text-align:left;
+    font-family:var(--sans);
+    color:inherit;
+  }
+  .dir-card:hover{
+    transform:translateY(-3px);
+    border-color:rgba(164,64,47,.25);
+    box-shadow:0 18px 36px -24px rgba(30,34,39,.35);
+  }
+
+  .dc-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .dc-no{
+    font-family:var(--serif);
+    font-size:.74rem;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:3px 9px;
+    border-radius:6px;
+    white-space:nowrap;
+    letter-spacing:.04em;
+  }
+  .dc-status{
+    font-size:.68rem;
+    padding:3px 8px;
+    border-radius:999px;
+    font-weight:600;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .status-full{ background:#eaf4e8; color:#3f7a3a; }
+  .status-doing{ background:#fdf1e4; color:#b06a1f; }
+  .status-pending{ background:#f1f1f1; color:#7a7a7a; }
+
+  .dc-title{
+    font-family:var(--serif);
+    font-size:1.06rem;
+    font-weight:700;
+    line-height:1.45;
+    color:var(--ink);
+    letter-spacing:.02em;
+    overflow:hidden;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+  }
+
+  .dc-meta{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    font-size:.75rem;
+    color:var(--ink-3);
+  }
+  .dc-meta .dot{
+    width:3px; height:3px;
+    border-radius:50%;
+    background:#d8d2c7;
+  }
+
+  .dc-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:auto;
+    padding-top:10px;
+    border-top:1px solid #f1ede4;
+  }
+  .dc-progress{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:1;
+    min-width:0;
+  }
+  .dc-progress .bar{
+    flex:1;
+    height:4px;
+    border-radius:99px;
+    background:#eee9e0;
+    overflow:hidden;
+  }
+  .dc-progress .bar i{
+    display:block;
+    height:100%;
+    border-radius:99px;
+    background:linear-gradient(90deg, #3d5f66, #213439);
+  }
+  .dc-progress span{
+    font-size:.72rem;
+    color:var(--ink-3);
+    min-width:32px;
+    text-align:right;
+  }
+  .dc-go{
+    font-size:.76rem;
+    color:var(--accent);
+    font-weight:600;
+    white-space:nowrap;
+  }
+
+  /* 目录列表模式 */
+  .dir-list{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+  }
+  .list-row{
+    display:grid;
+    grid-template-columns:84px minmax(0, 1fr) 72px 90px 110px 76px;
+    align-items:center;
+    gap:14px;
+    padding:13px 18px;
+    border-bottom:1px solid #f1ede4;
+    cursor:pointer;
+    transition:background .18s;
+    min-width:0;
+  }
+  .list-row:last-child{ border-bottom:none; }
+  .list-row:hover{ background:#fdfbf7; }
+
+  .lr-no{
+    font-family:var(--serif);
+    font-size:.78rem;
+    color:var(--accent);
+    white-space:nowrap;
+  }
+  .lr-title{
+    font-family:var(--serif);
+    font-size:.98rem;
+    font-weight:600;
+    color:var(--ink);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .lr-meta{
+    font-size:.78rem;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+  .lr-progress{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .lr-progress .bar{
+    flex:1;
+    height:4px;
+    border-radius:99px;
+    background:#eee9e0;
+    overflow:hidden;
+  }
+  .lr-progress .bar i{
+    display:block;
+    height:100%;
+    border-radius:99px;
+    background:linear-gradient(90deg, #3d5f66, #213439);
+  }
+  .lr-progress span{
+    font-size:.72rem;
+    color:var(--ink-3);
+    min-width:30px;
+    text-align:right;
+  }
+  .lr-go{
+    font-size:.76rem;
+    color:var(--accent);
+    font-weight:600;
+    text-align:right;
+    white-space:nowrap;
+  }
+
+  .list-head{
+    background:#faf7f1;
+    border-bottom:1px solid var(--line);
+    font-size:.72rem;
+    letter-spacing:.08em;
+    color:var(--ink-3);
+    cursor:default;
+    font-weight:600;
+  }
+  .list-head:hover{ background:#faf7f1; }
+
+  .empty-box{
+    background:#fff;
+    border:1px dashed var(--line);
+    border-radius:16px;
+    padding:54px 20px;
+    text-align:center;
+    color:var(--ink-3);
+    font-size:.9rem;
+  }
+
+  /* 分页 */
+  .pagination{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    margin-top:24px;
+    flex-wrap:wrap;
+  }
+  .pagination button{
+    min-width:34px;
+    height:34px;
+    padding:0 10px;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:9px;
+    font-size:.8rem;
+    font-family:var(--sans);
+    color:var(--ink-2);
+    cursor:pointer;
+    transition:.2s;
+  }
+  .pagination button:hover:not(:disabled){
+    border-color:rgba(164,64,47,.4);
+    color:var(--accent);
+  }
+  .pagination button.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+    font-weight:600;
+  }
+  .pagination button:disabled{
+    opacity:.4;
+    cursor:not-allowed;
+  }
+
+  /* ---------- 章节详情视图 ---------- */
+  .detail-body{
+    position:relative;
+    padding-top:24px;
+    padding-bottom:88px;
+  }
+  .detail-body::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(620px 420px at 5% 15%, rgba(164,64,47,.04), transparent 70%),
+      radial-gradient(620px 420px at 95% 85%, rgba(74,107,122,.05), transparent 70%);
+    pointer-events:none;
+  }
+  .detail-body > .container{
+    position:relative;
+    z-index:1;
+  }
+
+  .detail-layout{
+    display:grid;
+    grid-template-columns:252px minmax(0, 1fr);
+    gap:32px;
+    align-items:start;
+  }
+
+  .detail-aside{
+    position:sticky;
+    top:88px;
+    display:grid;
+    gap:16px;
+    min-width:0;
+  }
+
+  .sub-list{
+    display:grid;
+    gap:2px;
+  }
+  .sub-link{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:8px;
+    font-size:.82rem;
+    color:var(--ink-2);
+    text-decoration:none;
+    cursor:pointer;
+    transition:.2s;
+    border:none;
+    background:none;
+    text-align:left;
+    font-family:var(--sans);
+    width:100%;
+  }
+  .sub-link:hover,
+  .sub-link.active{
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-weight:600;
+  }
+  .sub-link .sub-no{
+    font-family:var(--serif);
+    font-size:.74rem;
+    color:var(--ink-3);
+    flex-shrink:0;
+  }
+  .sub-link.active .sub-no{ color:var(--accent); }
+
+  .detail-main{ min-width:0; }
+
+  .detail-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .back-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    height:38px;
+    padding:0 16px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-2);
+    font-size:.84rem;
+    cursor:pointer;
+    transition:.2s;
+    font-family:var(--sans);
+  }
+  .back-btn:hover{
+    border-color:rgba(164,64,47,.35);
+    color:var(--accent);
+  }
+  .detail-nav{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .nav-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    height:38px;
+    padding:0 14px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-2);
+    font-size:.8rem;
+    cursor:pointer;
+    transition:.2s;
+    font-family:var(--sans);
+    white-space:nowrap;
+  }
+  .nav-btn:hover:not(:disabled){
+    border-color:rgba(164,64,47,.35);
+    color:var(--accent);
+  }
+  .nav-btn:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+  }
+
+  .detail-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:clamp(22px, 2.4vw, 34px);
+    box-shadow:0 22px 50px -44px rgba(30,34,39,.35);
+  }
+
+  .detail-label{
+    font-size:.74rem;
+    letter-spacing:.16em;
+    color:var(--accent);
+    margin-bottom:10px;
+  }
+  .detail-title{
+    font-family:var(--serif);
+    font-size:clamp(1.6rem, 2.2vw, 2.2rem);
+    font-weight:700;
+    letter-spacing:.04em;
+    line-height:1.35;
+    color:var(--ink);
+  }
+  .detail-meta{
+    display:flex;
+    align-items:center;
+    gap:10px 20px;
+    flex-wrap:wrap;
+    margin-top:14px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--line);
+    font-size:.82rem;
+    color:var(--ink-3);
+  }
+  .detail-meta b{ color:var(--ink-2); font-weight:600; }
+
+  .text-section{
+    padding-top:22px;
+  }
+  .text-section + .text-section{
+    margin-top:22px;
+    border-top:1px dashed var(--line);
+  }
+
+  .seg-heading{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .seg-heading .seg-no{
+    font-family:var(--serif);
+    font-size:.78rem;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:3px 9px;
+    border-radius:6px;
+  }
+  .seg-heading h3{
+    font-family:var(--serif);
+    font-size:1.08rem;
+    font-weight:700;
+    letter-spacing:.03em;
+    color:var(--ink);
+  }
+
+  .compare{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    align-items:start;
+  }
+  .compare-box{
+    border-radius:14px;
+    padding:16px 18px;
+    min-width:0;
+  }
+  .compare-box.origin{
+    background:#faf7f1;
+    border:1px solid #eee8dc;
+  }
+  .compare-box.zh{
+    background:#fffdf9;
+    border:1px solid var(--line);
+  }
+  .compare-box .box-label{
+    display:inline-block;
+    font-size:.7rem;
+    letter-spacing:.14em;
+    padding:3px 9px;
+    border-radius:6px;
+    margin-bottom:10px;
+  }
+  .compare-box.origin .box-label{
+    background:#efe8dc;
+    color:#6b4f32;
+  }
+  .compare-box.zh .box-label{
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .compare-box p{
+    font-size:.92rem;
+    line-height:1.95;
+    color:var(--ink);
+    letter-spacing:.02em;
+  }
+  .compare-box.origin p{
+    font-family:var(--serif);
+  }
+  .compare-box.zh p{
+    color:var(--ink-2);
+  }
+
+  .note-box{
+    margin-top:18px;
+    background:#faf8f4;
+    border-left:3px solid var(--accent);
+    border-radius:8px;
+    padding:12px 15px;
+    font-size:.8rem;
+    line-height:1.75;
+    color:var(--ink-2);
+  }
+  .note-box b{ color:var(--accent); }
+
+  .detail-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:22px;
+  }
+
+  /* 页脚 */
+  footer{
+    border-top:1px solid var(--line);
+    padding:44px 0 52px;
+    text-align:center;
+  }
+  footer p{
+    font-family:var(--serif);
+    font-size:.95rem;
+    letter-spacing:.08em;
+    color:var(--ink-2);
+  }
+  footer .copy{
+    margin-top:10px;
+    font-family:var(--sans);
+    font-size:.78rem;
+    letter-spacing:.04em;
+    color:var(--ink-3);
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:1100px){
+    .book-grid{ grid-template-columns:1fr; gap:28px; }
+    .book-side{ justify-self:start; max-width:560px; }
+    .book-head::after{ display:none; }
+    .catalog-layout,
+    .detail-layout{ grid-template-columns:1fr; }
+    .sidebar,
+    .detail-aside{ position:static; }
+    .group-list{
+      grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+    .compare{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width:760px){
+    .menu{ display:none; }
+    .btn-ghost{ margin-left:auto; }
+    .toolbar{ padding:10px; }
+    .tb-search{ max-width:none; flex:1 1 100%; }
+    .tb-right{ margin-left:0; width:100%; }
+    .tb-select{ flex:1; min-width:0; }
+    .list-row{
+      grid-template-columns:70px minmax(0,1fr) 70px 76px;
+      gap:10px;
+      padding:12px 12px;
+    }
+    .list-row .lr-meta:nth-child(4),
+    .list-row .lr-progress{ display:none; }
+    .list-head .lr-meta:nth-child(4),
+    .list-head .lr-progress{ display:none; }
+    .group-list{ grid-template-columns:1fr; }
+    .stat-grid{ grid-template-columns:1fr 1fr; }
+  }
+
+  @media (max-width:520px){
+    .book-title{ font-size:1.75rem; }
+    .dir-grid{ grid-template-columns:1fr; }
+    .detail-nav{ width:100%; justify-content:space-between; }
+    .detail-footer{ flex-direction:column; align-items:stretch; }
+    .back-btn,
+    .nav-btn{ justify-content:center; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="logo"><span class="seal">译</span>典籍译馆</a>
+      <nav class="menu">
+        <a href="#">首页</a>
+        <a href="#" class="active">书库</a>
+        <a href="#">译者</a>
+        <a href="#">关于</a>
+      </nav>
+      <a href="#" class="btn-ghost">登录</a>
+    </div>
+  </header>
+
+  <!-- 目录视图 -->
+  <div id="catalogView" class="view">
+
+    <!-- 面包屑 -->
+    <div class="crumbs">
+      <div class="container crumbs-inner" id="catalogCrumbs">
+        <a href="#">首页</a>
+        <span>/</span>
+        <a href="#">书库</a>
+        <span>/</span>
+        <span class="current">黄帝内经</span>
+        <span>/</span>
+        <span>章节目录</span>
+      </div>
+    </div>
+
+    <!-- 书籍头部 -->
+    <section class="book-head">
+      <div class="container">
+        <div class="book-grid">
+          <div class="book-main">
+            <div class="book-badges" id="bookBadges"></div>
+            <h1 class="book-title" id="bookTitle">黄帝内经</h1>
+            <div class="book-sub" id="bookSub"></div>
+            <p class="book-intro" id="bookIntro"></p>
+            <div class="meta-line" id="bookMeta"></div>
+            <div class="head-actions">
+              <button class="btn-primary" type="button" id="startReadBtn">从第一篇开始阅读</button>
+              <button class="btn-secondary" type="button">返回书库</button>
+            </div>
+          </div>
+
+          <div class="book-side">
+            <div class="book-switch">
+              <label for="bookSelect">切换示例古籍</label>
+              <select id="bookSelect"></select>
+            </div>
+
+            <div class="stat-grid" id="statGrid"></div>
+
+            <div class="overall-card">
+              <div class="overall-row">
+                <b id="overallPct">86%</b>
+                <span id="overallDesc">已译篇目 140 / 162</span>
+              </div>
+              <div class="overall-bar"><i id="overallBar" style="width:86%"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 目录主体 -->
+    <main class="catalog-body">
+      <div class="container">
+        <div class="catalog-layout">
+
+          <!-- 侧栏 -->
+          <aside class="sidebar">
+            <div class="side-card">
+              <h3 id="groupTitle">卷部导航</h3>
+              <div class="group-list" id="groupList"></div>
+            </div>
+
+            <div class="side-card">
+              <h3>翻译状态</h3>
+              <div class="status-list" id="statusList"></div>
+            </div>
+
+            <div class="tip-card">
+              <b>目录说明：</b>
+              本页仅展示古籍的卷部、篇名、字数与翻译进度。
+              点击任意篇目进入<b>章节详情页</b>，查看原文与白话译文。
+            </div>
+          </aside>
+
+          <!-- 主栏 -->
+          <section class="main-col">
+            <div class="main-head">
+              <div>
+                <h2 id="catalogHeading">章节目录</h2>
+                <p id="catalogSubheading">仅展示目录结构，译文在详情页查看</p>
+              </div>
+              <span class="head-badge" id="catalogUnitBadge">共 162 篇</span>
+            </div>
+
+            <div class="toolbar">
+              <div class="tb-search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+                </svg>
+                <input id="catalogSearch" type="text" placeholder="搜索篇名或编号…">
+              </div>
+
+              <div class="tb-right">
+                <select id="sortSelect" class="tb-select" aria-label="排序">
+                  <option value="default">默认顺序</option>
+                  <option value="words-desc">字数多→少</option>
+                  <option value="subs-desc">小节多→少</option>
+                  <option value="progress-desc">进度高→低</option>
+                </select>
+
+                <div class="view-toggle" id="viewToggle">
+                  <button id="viewCardBtn" class="active" type="button">卡片</button>
+                  <button id="viewListBtn" type="button">列表</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="result-bar">
+              <span id="resultText">共 162 篇</span>
+              <span>点击篇目进入详情页查看译文</span>
+            </div>
+
+            <!-- 目录内容 -->
+            <div id="catalogContent"></div>
+
+            <!-- 分页 -->
+            <div class="pagination" id="pagination"></div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 章节详情视图 -->
+  <div id="detailView" class="view hidden">
+    <div class="crumbs">
+      <div class="container crumbs-inner" id="detailCrumbs"></div>
+    </div>
+
+    <main class="detail-body">
+      <div class="container">
+        <div class="detail-layout">
+
+          <!-- 详情左侧：本篇小节导航 -->
+          <aside class="detail-aside">
+            <div class="side-card">
+              <h3>本篇小节</h3>
+              <div class="sub-list" id="detailSubList"></div>
+            </div>
+
+            <div class="side-card">
+              <h3>所属卷部</h3>
+              <div style="font-size:.85rem;color:var(--ink-2);line-height:1.8;" id="detailGroupInfo"></div>
+            </div>
+
+            <div class="tip-card">
+              <b>详情页说明：</b>
+              左侧为当前篇目的小节/段落导航；右侧展示原文与白话译文对照。
+            </div>
+          </aside>
+
+          <!-- 详情右侧：译文 -->
+          <section class="detail-main">
+            <div class="detail-top">
+              <button class="back-btn" type="button" id="backToCatalog">← 返回章节目录</button>
+              <div class="detail-nav">
+                <button class="nav-btn" type="button" id="detailPrevBtn">上一篇</button>
+                <button class="nav-btn" type="button" id="detailNextBtn">下一篇</button>
+              </div>
+            </div>
+
+            <article class="detail-card" id="detailCard"></article>
+
+            <div class="detail-footer">
+              <button class="back-btn" type="button" id="backToCatalogBottom">← 返回章节目录</button>
+              <div class="detail-nav">
+                <button class="nav-btn" type="button" id="detailPrevBtnBottom">上一篇</button>
+                <button class="nav-btn" type="button" id="detailNextBtnBottom">下一篇</button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 页脚 -->
+  <footer>
+    <div class="container">
+      <p>典籍译馆 · 让古籍活在当下</p>
+      <p class="copy">© 2025 典籍译馆 · 本站译文仅供学习与交流</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================
+       1. 通用古籍数据模型
+       支持：卷/部/编（可选分组） -> 篇/章/卷 -> 小节/段（可选）
+       目录页只展示结构元数据，不存放译文。
+       ============================================================ */
+
+    const SUWEN_TITLES = [
+      '上古天真论','四气调神大论','生气通天论','金匮真言论','阴阳应象大论',
+      '阴阳离合论','阴阳别论','灵兰秘典论','六节藏象论','五脏生成',
+      '五脏别论','异法方宜论','移精变气论','汤液醪醴论','玉版论要',
+      '诊要经终论','脉要精微论','平人气象论','玉机真脏论','三部九候论',
+      '经脉别论','脏气法时论','宣明五气','血气形志','宝命全形论',
+      '八正神明论','离合真邪论','通评虚实论','太阴阳明论','阳明脉解',
+      '热论','刺热','评热病论','逆调论','疟论',
+      '刺疟','气厥论','咳论','举痛论','腹中论',
+      '刺腰痛','风论','痹论','痿论','厥论',
+      '病能论','奇病论','大奇论','脉解','刺要论',
+      '刺齐论','刺禁论','刺志论','针解','长刺节论',
+      '皮部论','经络论','气穴论','气府论','骨空论',
+      '水热穴论','调经论','缪刺论','四时刺逆从论','标本病传论',
+      '天元纪大论','五运行大论','六微旨大论','气交变大论','五常政大论',
+      '六元正纪大论','刺法论','本病论','至真要大论','著至教论',
+      '示从容论','疏五过论','征四失论','阴阳类论','方盛衰论','解精微论'
+    ];
+
+    const LINGSHU_TITLES = [
+      '九针十二原','本输','小针解','邪气脏腑病形','根结',
+      '寿夭刚柔','官针','本神','终始','经脉',
+      '经别','经水','经筋','骨度','五十营',
+      '营气','脉度','营卫生会','四时气','五邪',
+      '寒热病','癫狂','热病','厥病','病本',
+      '杂病','周痹','口问','师传','决气',
+      '肠胃','平人绝谷','海论','五乱','胀论',
+      '五癃津液别','五阅五使','逆顺肥瘦','血络论','阴阳清浊',
+      '阴阳系日月','病传','淫邪发梦','顺气一日分为四时','外揣',
+      '五变','本脏','禁服','五色','论勇',
+      '背腧','卫气','论痛','天年','逆顺',
+      '五味','水胀','贼风','卫气失常','玉版',
+      '五禁','动输','五味论','阴阳二十五人','五音五味',
+      '百病始生','行针','上膈','忧恚无言','寒热',
+      '邪客','通天','官能','发针','刺节真邪',
+      '卫气行','九宫八风','九针论','岁露论','大惑论','痈疽'
+    ];
+
+    const LUNYU_GROUPS = [
+      { name:'上论', range:[0, 10] },
+      { name:'下论', range:[10, 20] }
+    ];
+    const LUNYU_TITLES = [
+      '学而第一','为政第二','八佾第三','里仁第四','公冶长第五',
+      '雍也第六','述而第七','泰伯第八','子罕第九','乡党第十',
+      '先进第十一','颜渊第十二','子路第十三','宪问第十四','卫灵公第十五',
+      '季氏第十六','阳货第十七','微子第十八','子张第十九','尧曰第二十'
+    ];
+
+    const DAODEJING_GROUPS = [
+      { name:'道经', range:[0, 37] },
+      { name:'德经', range:[37, 81] }
+    ];
+
+    const SHIJI_GROUPS = [
+      { name:'本纪', count:12 },
+      { name:'表', count:10 },
+      { name:'书', count:8 },
+      { name:'世家', count:30 },
+      { name:'列传', count:70 }
+    ];
+    const SHIJI_REAL_SAMPLE = [
+      '五帝本纪','夏本纪','殷本纪','周本纪','秦本纪','秦始皇本纪','项羽本纪','高祖本纪',
+      '吕太后本纪','孝文本纪','孝景本纪','孝武本纪',
+      '三代世表','十二诸侯年表','六国年表','秦楚之际月表','汉兴以来诸侯王年表','高祖功臣侯者年表','惠景间侯者年表','建元以来侯者年表','建元已来王子侯者年表','汉兴以来将相名臣年表',
+      '礼书','乐书','律书','历书','天官书','封禅书','河渠书','平准书',
+      '吴太伯世家','齐太公世家','鲁周公世家','燕召公世家','管蔡世家','陈杞世家','卫康叔世家','宋微子世家','晋世家','楚世家','越王勾践世家','郑世家','赵世家','魏世家','韩世家','田敬仲完世家','孔子世家','陈涉世家','外戚世家','楚元王世家','荆燕世家','齐悼惠王世家','萧相国世家','曹相国世家','留侯世家','陈丞相世家','绛侯周勃世家','梁孝王世家','五宗世家','三王世家',
+      '伯夷列传','管晏列传','老子韩非列传','司马穰苴列传','孙子吴起列传','伍子胥列传','仲尼弟子列传','商君列传','苏秦列传','张仪列传','樗里子甘茂列传','穰侯列传','白起王翦列传','孟子荀卿列传','孟尝君列传','平原君虞卿列传','信陵君窃符救赵','春申君列传','范雎蔡泽列传','乐毅列传','廉颇蔺相如列传','田单列传','鲁仲连邹阳列传','屈原贾生列传','吕不韦列传','刺客列传','李斯列传','蒙恬列传','张耳陈馀列传','魏豹彭越列传','黥布列传','淮阴侯列传','韩信卢绾列传','田儋列传','樊郦滕灌列传','张丞相列传','郦生陆贾列传','傅靳蒯成列传','刘敬叔孙通列传','季布栾布列传','袁盎晁错列传','张释之冯唐列传','万石张叔列传','田叔列传','扁鹊仓公列传','吴王濞列传','魏其武安侯列传','韩长孺列传','李将军列传','匈奴列传','卫将军骠骑列传','平津侯主父列传','南越列传','东越列传','朝鲜列传','西南夷列传','司马相如列传','淮南衡山列传','循吏列传','汲郑列传','儒林列传','酷吏列传','大宛列传','游侠列传','佞幸列传','滑稽列传','日者列传','龟策列传','货殖列传','太史公自序'
+    ];
+
+    const ZHIZHI_SAMPLE = [
+      '周纪一','周纪二','周纪三','秦纪一','秦纪二','汉纪一','汉纪二','汉纪三',
+      '汉纪四','汉纪五','魏纪一','魏纪二','晋纪一','晋纪二','宋纪一','齐纪一',
+      '梁纪一','陈纪一','隋纪一','唐纪一','唐纪二','唐纪三','后梁纪一','后唐纪一'
+    ];
+
+    const GENERIC_SUBS = [
+      '开篇总论','第一段','第二段','第三段','第四段','第五段','余论','校勘记'
+    ];
+
+    /* 构造工具 */
+    function makeSubs(count, seedBase) {
+      const subs = [];
+      const n = Math.max(1, Math.min(count, 8));
+      for (let i = 0; i < n; i++) {
+        const pick = GENERIC_SUBS[(seedBase + i) % GENERIC_SUBS.length];
+        subs.push(n === 1 ? '全文' : `第${i + 1}节 · ${pick}`);
+      }
+      return subs;
+    }
+
+    function statusFromProgress(p) {
+      if (p >= 100) return 'full';
+      if (p > 0) return 'doing';
+      return 'pending';
+    }
+
+    /* 生成某本书的分组/篇目 */
+    function buildBook(def) {
+      let groups = [];
+
+      if (def.kind === 'huangdi') {
+        groups = [
+          {
+            id: 'suwen',
+            name: '素问',
+            unit: '篇',
+            titles: SUWEN_TITLES
+          },
+          {
+            id: 'lingshu',
+            name: '灵枢',
+            unit: '篇',
+            titles: LINGSHU_TITLES
+          }
+        ];
+      } else if (def.kind === 'lunyu') {
+        groups = LUNYU_GROUPS.map((g, gi) => ({
+          id: 'part' + gi,
+          name: g.name,
+          unit: '篇',
+          titles: LUNYU_TITLES.slice(g.range[0], g.range[1])
+        }));
+      } else if (def.kind === 'daodejing') {
+        const all = Array.from({ length: 81 }, (_, i) => `第${i + 1}章`);
+        groups = DAODEJING_GROUPS.map((g, gi) => ({
+          id: 'part' + gi,
+          name: g.name,
+          unit: '章',
+          titles: all.slice(g.range[0], g.range[1])
+        }));
+      } else if (def.kind === 'shiji') {
+        let cursor = 0;
+        groups = SHIJI_GROUPS.map((g, gi) => {
+          const titles = SHIJI_REAL_SAMPLE.slice(cursor, cursor + g.count);
+          cursor += g.count;
+          return {
+            id: 'g' + gi,
+            name: g.name,
+            unit: '篇',
+            titles: titles.length ? titles : Array.from({ length: g.count }, (_, i) => `${g.name}${i + 1}`)
+          };
+        });
+      } else if (def.kind === 'zizhitongjian') {
+        groups = [{
+          id: 'juan',
+          name: '卷目',
+          unit: '卷',
+          titles: ZHIZHI_SAMPLE
+        }];
+      } else {
+        groups = [{
+          id: 'main',
+          name: '正文',
+          unit: '篇',
+          titles: def.titles || ['第一篇']
+        }];
+      }
+
+      /* 给每篇补充目录元数据（不包含译文正文） */
+      let globalIndex = 0;
+      groups = groups.map((g, gi) => {
+        const items = g.titles.map((title, i) => {
+          globalIndex++;
+          const seed = def.seedBase + globalIndex * 11;
+          const subCount = 1 + (seed % 5); // 1~5 小节
+          const words = 120 + ((seed * 37) % 1400);
+          let progress;
+          if (def.kind === 'huangdi') {
+            // 让素问前20篇和灵枢前20篇高进度，其余逐渐降低
+            progress = i < 12 ? 100 : (i < 40 ? 70 + (i % 5) * 6 : 30 + (i % 5) * 8);
+          } else {
+            progress = i < 3 ? 100 : (i % 4 === 0 ? 100 : 30 + ((seed * 7) % 65));
+          }
+          progress = Math.max(0, Math.min(100, progress));
+          const status = statusFromProgress(progress);
+
+          return {
+            uid: `${g.id}-${i + 1}`,
+            groupId: g.id,
+            groupName: g.name,
+            groupUnit: g.unit,
+            indexInGroup: i + 1,
+            globalIndex,
+            title,
+            words,
+            subCount,
+            subs: makeSubs(subCount, seed),
+            progress,
+            status
+          };
+        });
+
+        return {
+          id: g.id,
+          name: g.name,
+          unit: g.unit,
+          items
+        };
+      });
+
+      return {
+        ...def,
+        groups,
+        allItems: groups.flatMap(g => g.items)
+      };
+    }
+
+    /* 示例古籍定义 */
+    const BOOK_DEFS = [
+      {
+        id: 'huangdi',
+        kind: 'huangdi',
+        title: '黄帝内经',
+        author: '托名黄帝、岐伯等',
+        dynasty: '先秦至西汉',
+        cat: '子',
+        catLabel: '子部 · 医家',
+        tags: ['中医经典', '素问', '灵枢'],
+        intro: '《黄帝内经》分《素问》《灵枢》两部，各八十一篇，是中国现存最早的医学典籍，奠定中医理论体系。',
+        groupTitleText: '卷部导航（素问 / 灵枢）',
+        structureNote: '部 → 篇（部分篇内含小节）',
+        totalLabel: '162 篇',
+        seedBase: 100
+      },
+      {
+        id: 'lunyu',
+        kind: 'lunyu',
+        title: '论语',
+        author: '孔子弟子及再传弟子',
+        dynasty: '春秋',
+        cat: '经',
+        catLabel: '经部 · 儒家',
+        tags: ['四书', '语录体'],
+        intro: '记录孔子及其弟子言行的语录体经典，全书二十篇，分上论、下论，是儒家核心典籍。',
+        groupTitleText: '卷部导航（上论 / 下论）',
+        structureNote: '编 → 篇',
+        totalLabel: '20 篇',
+        seedBase: 200
+      },
+      {
+        id: 'daodejing',
+        kind: 'daodejing',
+        title: '道德经',
+        author: '老子',
+        dynasty: '春秋',
+        cat: '子',
+        catLabel: '子部 · 道家',
+        tags: ['道家', '五千言'],
+        intro: '老子所著，分《道经》三十七章、《德经》四十四章，共八十一章，构建道家哲学体系。',
+        groupTitleText: '卷部导航（道经 / 德经）',
+        structureNote: '部 → 章',
+        totalLabel: '81 章',
+        seedBase: 300
+      },
+      {
+        id: 'shiji',
+        kind: 'shiji',
+        title: '史记',
+        author: '司马迁',
+        dynasty: '西汉',
+        cat: '史',
+        catLabel: '史部 · 纪传体',
+        tags: ['二十四史', '纪传体通史'],
+        intro: '中国第一部纪传体通史，全书一百三十篇，分本纪、表、书、世家、列传五体。',
+        groupTitleText: '卷部导航（本纪 / 表 / 书 / 世家 / 列传）',
+        structureNote: '体例 → 篇',
+        totalLabel: '130 篇',
+        seedBase: 400
+      },
+      {
+        id: 'zizhitongjian',
+        kind: 'zizhitongjian',
+        title: '资治通鉴',
+        author: '司马光 主编',
+        dynasty: '北宋',
+        cat: '史',
+        catLabel: '史部 · 编年体',
+        tags: ['编年体通史', '卷次'],
+        intro: '编年体通史巨著，全书二百九十四卷，按朝代分纪，以卷为基本目录单位。',
+        groupTitleText: '卷部导航（卷目）',
+        structureNote: '卷 → 条',
+        totalLabel: '294 卷',
+        seedBase: 500
+      }
+    ];
+
+    /* 预构建所有书 */
+    const BOOK_MAP = {};
+    BOOK_DEFS.forEach(def => {
+      BOOK_MAP[def.id] = buildBook(def);
+    });
+
+    /* 黄帝内经真实详情示例 */
+    const DETAIL_PRESETS = {
+      'suwen-1': {
+        subs: [
+          '一、昔在黄帝，生而神灵',
+          '二、上古之人，法于阴阳',
+          '三、今时之人，半百而衰',
+          '四、夫上古圣人之教下也'
+        ],
+        segments: [
+          {
+            subTitle: '一、昔在黄帝，生而神灵',
+            origin: '昔在黄帝，生而神灵，弱而能言，幼而徇齐，长而敦敏，成而登天。乃问于天师曰：余闻上古之人，春秋皆度百岁，而动作不衰；今时之人，年半百而动作皆衰者，时世异耶？人将失之耶？',
+            zh: '从前的黄帝，生来十分聪明，很小就能说话，幼年时思维敏捷，长大后敦厚勤勉，成年后登上了天子之位。他向天师岐伯问道：我听说上古时代的人，年龄都能超过百岁，行动却不显衰老；现在的人，年龄刚过五十，动作就变得衰弱无力，这是因为时代不同了，还是人们自己失去了养生之道呢？'
+          },
+          {
+            subTitle: '二、上古之人，法于阴阳',
+            origin: '岐伯对曰：上古之人，其知道者，法于阴阳，和于术数，食饮有节，起居有常，不妄作劳，故能形与神俱，而尽终其天年，度百岁乃去。',
+            zh: '岐伯回答说：上古时代懂得养生之道的人，能够取法于天地阴阳变化，调和于各种养生方法，饮食有节制，作息有规律，不胡乱操劳，所以能使形体与精神协调统一，活到天赋的自然寿命，超过百岁才离开人世。'
+          },
+          {
+            subTitle: '三、今时之人，半百而衰',
+            origin: '今时之人不然也，以酒为浆，以妄为常，醉以入房，以欲竭其精，以耗散其真，不知持满，不时御神，务快其心，逆于生乐，起居无节，故半百而衰也。',
+            zh: '现在的人却不是这样，他们把酒当作水浆一样贪饮，把妄为当作常态，酒醉之后还行房事，纵情色欲以耗竭精气，离散真元，不知道保持精气充盈，不能及时调养精神，只求一时快乐，违背生命乐趣，起居没有规律，所以五十岁左右就衰老了。'
+          },
+          {
+            subTitle: '四、夫上古圣人之教下也',
+            origin: '夫上古圣人之教下也，皆谓之虚邪贼风，避之有时，恬惔虚无，真气从之，精神内守，病安从来。',
+            zh: '上古圣贤教导民众时，总是强调要适时回避虚邪贼风，心境安闲清静、没有贪欲，使真气顺从调和，精神守持于内而不耗散，疾病又怎么会发生呢？'
+          }
+        ],
+        note: '本篇为《素问》首篇，历来被视为中医养生总纲。译文据通行本校订，重在通顺达意。'
+      }
+    };
+
+    /* 通用生成章节详情内容（用于非预设篇目） */
+    function generateDetailContent(book, item) {
+      const preset = DETAIL_PRESETS[item.uid];
+      if (preset) return preset;
+
+      const segs = [];
+      const subs = item.subs.length ? item.subs : ['全文'];
+      subs.forEach((sub, i) => {
+        const originTemplates = [
+          `……${item.title}章句：古之学者，必先明其本原，而后可以及于枝叶。`,
+          `……夫道之所在，不越日用之间；心之所存，必先正其本而后应于物。`,
+          `……故圣人之教也，因其所明而导之，不强其所未至。`,
+          `……是以君子察其微而慎其独，积其小而成其大。`
+        ];
+        const zhTemplates = [
+          `【译文示例】……${item.title}这一节强调：治学须先探明根本，再推及枝节。`,
+          `【译文示例】道理并不远离日常，内心先端正，才能恰当应对事物。`,
+          `【译文示例】圣人施教，顺着人们已经明白的地方引导，不强行要求尚未达到的境界。`,
+          `【译文示例】因此君子察见细微之处、谨慎独处，积累小的善行以成就大德。`
+        ];
+        const idx = (item.globalIndex + i) % originTemplates.length;
+        segs.push({
+          subTitle: sub,
+          origin: originTemplates[idx],
+          zh: zhTemplates[idx]
+        });
+      });
+
+      return {
+        subs,
+        segments: segs,
+        note: item.status === 'full'
+          ? '本文译文已完成校订，供学习参考。'
+          : '本篇译文正在校订中，当前展示为示例段落。'
+      };
+    }
+
+    /* ============================================================
+       2. 状态
+       ============================================================ */
+    const state = {
+      bookId: 'huangdi',
+      groupFilter: 'all',
+      statusFilter: 'all',
+      query: '',
+      sort: 'default',
+      viewMode: 'card',
+      page: 1,
+      pageSize: 18,
+      // 详情
+      detailUid: null,
+      detailSubIndex: 0,
+      savedCatalogScroll: 0
+    };
+
+    /* DOM */
+    const catalogView = document.getElementById('catalogView');
+    const detailView = document.getElementById('detailView');
+
+    const bookSelect = document.getElementById('bookSelect');
+    const catalogCrumbs = document.getElementById('catalogCrumbs');
+    const bookBadges = document.getElementById('bookBadges');
+    const bookTitle = document.getElementById('bookTitle');
+    const bookSub = document.getElementById('bookSub');
+    const bookIntro = document.getElementById('bookIntro');
+    const bookMeta = document.getElementById('bookMeta');
+    const statGrid = document.getElementById('statGrid');
+    const overallPct = document.getElementById('overallPct');
+    const overallDesc = document.getElementById('overallDesc');
+    const overallBar = document.getElementById('overallBar');
+    const groupTitle = document.getElementById('groupTitle');
+    const groupList = document.getElementById('groupList');
+    const statusList = document.getElementById('statusList');
+    const catalogHeading = document.getElementById('catalogHeading');
+    const catalogSubheading = document.getElementById('catalogSubheading');
+    const catalogUnitBadge = document.getElementById('catalogUnitBadge');
+    const catalogSearch = document.getElementById('catalogSearch');
+    const sortSelect = document.getElementById('sortSelect');
+    const viewCardBtn = document.getElementById('viewCardBtn');
+    const viewListBtn = document.getElementById('viewListBtn');
+    const resultText = document.getElementById('resultText');
+    const catalogContent = document.getElementById('catalogContent');
+    const pagination = document.getElementById('pagination');
+
+    const detailCrumbs = document.getElementById('detailCrumbs');
+    const detailSubList = document.getElementById('detailSubList');
+    const detailGroupInfo = document.getElementById('detailGroupInfo');
+    const detailCard = document.getElementById('detailCard');
+    const detailPrevBtn = document.getElementById('detailPrevBtn');
+    const detailNextBtn = document.getElementById('detailNextBtn');
+    const detailPrevBtnBottom = document.getElementById('detailPrevBtnBottom');
+    const detailNextBtnBottom = document.getElementById('detailNextBtnBottom');
+    const backToCatalog = document.getElementById('backToCatalog');
+    const backToCatalogBottom = document.getElementById('backToCatalogBottom');
+
+    const STATUS_TEXT = { full: '已译', doing: '翻译中', pending: '待译' };
+
+    /* 当前书对象 */
+    function currentBook() {
+      return BOOK_MAP[state.bookId];
+    }
+
+    /* ============================================================
+       3. 目录视图渲染
+       ============================================================ */
+    function renderBookSelect() {
+      bookSelect.innerHTML = BOOK_DEFS.map(def =>
+        `<option value="${def.id}" ${def.id === state.bookId ? 'selected' : ''}>${def.title}</option>`
+      ).join('');
+    }
+
+    function renderBookHeader() {
+      const book = currentBook();
+      const all = book.allItems;
+      const total = all.length;
+      const fullCount = all.filter(i => i.status === 'full').length;
+      const doingCount = all.filter(i => i.status === 'doing').length;
+      const pendingCount = all.filter(i => i.status === 'pending').length;
+      const avgProgress = total
+        ? Math.round(all.reduce((s, i) => s + i.progress, 0) / total)
+        : 0;
+
+      /* 面包屑 */
+      catalogCrumbs.innerHTML = `
+        <a href="#">首页</a><span>/</span>
+        <a href="#">书库</a><span>/</span>
+        <span class="current">${book.title}</span><span>/</span>
+        <span>章节目录</span>
+      `;
+
+      /* 徽章 */
+      bookBadges.innerHTML = `
+        <span class="cat-badge">${book.cat}</span>
+        <span class="soft-tag">${book.dynasty}</span>
+        ${book.tags.map(t => `<span class="soft-tag">${t}</span>`).join('')}
+        <span class="soft-tag highlight">仅目录</span>
+      `;
+
+      bookTitle.textContent = book.title;
+      bookSub.textContent = `${book.dynasty} · ${book.author}`;
+      bookIntro.textContent = book.intro;
+
+      bookMeta.innerHTML = `
+        <span><b>${book.totalLabel}</b></span>
+        <span>结构：<b>${book.structureNote}</b></span>
+        <span>目录层级：<b>${book.groups.length > 1 ? '卷部 → ' + book.groups[0].unit : book.groups[0].unit}</b></span>
+      `;
+
+      /* 统计卡 */
+      statGrid.innerHTML = `
+        <div class="stat-card">
+          <b>${total}<span class="unit">${book.groups[0].unit}</span></b>
+          <span>目录总量</span>
+        </div>
+        <div class="stat-card">
+          <b>${fullCount}</b>
+          <span>已译</span>
+        </div>
+        <div class="stat-card">
+          <b>${doingCount}</b>
+          <span>翻译中</span>
+        </div>
+        <div class="stat-card">
+          <b>${pendingCount}</b>
+          <span>待译</span>
+        </div>
+      `;
+
+      overallPct.textContent = `${avgProgress}%`;
+      overallDesc.textContent = `整体进度 · 已译 ${fullCount} / ${total}`;
+      overallBar.style.width = `${avgProgress}%`;
+
+      groupTitle.textContent = book.groupTitleText || '卷部导航';
+      catalogHeading.textContent = `${book.title} · 章节目录`;
+      catalogSubheading.textContent = `仅展示目录结构，译文请在章节详情页查看`;
+      catalogUnitBadge.textContent = `共 ${total} ${book.groups[0].unit}`;
+    }
+
+    function renderGroupSidebar() {
+      const book = currentBook();
+      const all = book.allItems;
+
+      let html = '';
+      html += `<button type="button" class="group-link ${state.groupFilter === 'all' ? 'active' : ''}" data-group="all">
+        <span>全部${book.groups[0].unit}目</span>
+        <span class="count">${all.length}</span>
+      </button>`;
+
+      book.groups.forEach(g => {
+        const full = g.items.filter(i => i.status === 'full').length;
+        html += `<button type="button" class="group-link ${state.groupFilter === g.id ? 'active' : ''}" data-group="${g.id}">
+          <span>${g.name}</span>
+          <span class="count">${full}/${g.items.length}</span>
+        </button>`;
+      });
+
+      groupList.innerHTML = html;
+    }
+
+    function renderStatusSidebar() {
+      const book = currentBook();
+      const all = book.allItems;
+      const counts = {
+        all: all.length,
+        full: all.filter(i => i.status === 'full').length,
+        doing: all.filter(i => i.status === 'doing').length,
+        pending: all.filter(i => i.status === 'pending').length
+      };
+      const labels = [
+        ['all', '全部状态'],
+        ['full', '已译'],
+        ['doing', '翻译中'],
+        ['pending', '待译']
+      ];
+
+      statusList.innerHTML = labels.map(([key, text]) =>
+        `<button type="button" class="status-link ${state.statusFilter === key ? 'active' : ''}" data-status="${key}">
+          <span>${text}</span>
+          <span class="count">${counts[key]}</span>
+        </button>`
+      ).join('');
+    }
+
+    /* 筛选当前书的所有篇目 */
+    function getFilteredItems() {
+      const book = currentBook();
+      const q = state.query.trim().toLowerCase();
+
+      let items = book.allItems.filter(item => {
+        if (state.groupFilter !== 'all' && item.groupId !== state.groupFilter) return false;
+        if (state.statusFilter !== 'all' && item.status !== state.statusFilter) return false;
+        if (q) {
+          const noText = `${item.groupName}${item.indexInGroup}`.toLowerCase();
+          const noPad = `${item.groupName}${String(item.indexInGroup).padStart(2, '0')}`.toLowerCase();
+          const hay = `${item.title} ${noText} ${noPad}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sort === 'words-desc') {
+        items = items.slice().sort((a, b) => b.words - a.words);
+      } else if (state.sort === 'subs-desc') {
+        items = items.slice().sort((a, b) => b.subCount - a.subCount);
+      } else if (state.sort === 'progress-desc') {
+        items = items.slice().sort((a, b) => b.progress - a.progress);
+      }
+
+      return items;
+    }
+
+    function itemNoText(item) {
+      const num = String(item.indexInGroup).padStart(2, '0');
+      if (state.groupFilter === 'all' && currentBook().groups.length > 1) {
+        return `${item.groupName}·${num}`;
+      }
+      return `${currentBook().groups[0].unit === '卷' ? '卷' : ''}${num}`;
+    }
+
+    function buildCardItem(item) {
+      return `<button type="button" class="dir-card" data-uid="${item.uid}">
+        <div class="dc-top">
+          <span class="dc-no">${itemNoText(item)}</span>
+          <span class="dc-status status-${item.status}">${STATUS_TEXT[item.status]}</span>
+        </div>
+        <div class="dc-title">${item.title}</div>
+        <div class="dc-meta">
+          <span>${item.words} 字</span>
+          <span class="dot"></span>
+          <span>${item.subCount} 小节</span>
+          <span class="dot"></span>
+          <span>${item.groupName}</span>
+        </div>
+        <div class="dc-bottom">
+          <div class="dc-progress">
+            <div class="bar"><i style="width:${item.progress}%"></i></div>
+            <span>${item.progress}%</span>
+          </div>
+          <span class="dc-go">查看译文 →</span>
+        </div>
+      </button>`;
+    }
+
+    function buildListItem(item) {
+      return `<div class="list-row" data-uid="${item.uid}" role="button" tabindex="0">
+        <div class="lr-no">${itemNoText(item)}</div>
+        <div class="lr-title">${item.title}</div>
+        <div class="lr-meta">${item.words} 字</div>
+        <div class="lr-meta">${item.subCount} 小节</div>
+        <div class="lr-progress">
+          <div class="bar"><i style="width:${item.progress}%"></i></div>
+          <span>${item.progress}%</span>
+        </div>
+        <div class="lr-go">查看译文 →</div>
+      </div>`;
+    }
+
+    function renderCatalogContent() {
+      const book = currentBook();
+      const filtered = getFilteredItems();
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const start = (state.page - 1) * state.pageSize;
+      const pageItems = filtered.slice(start, start + state.pageSize);
+
+      resultText.innerHTML = total === 0
+        ? '未找到匹配篇目'
+        : `共 <b>${total}</b> ${book.groups[0].unit} · 第 ${start + 1}–${Math.min(start + state.pageSize, total)} 条`;
+
+      if (pageItems.length === 0) {
+        catalogContent.innerHTML = `<div class="empty-box">未找到匹配的目录项，请调整搜索或筛选条件。</div>`;
+        pagination.innerHTML = '';
+        return;
+      }
+
+      if (state.viewMode === 'list') {
+        let html = `<div class="dir-list">
+          <div class="list-row list-head">
+            <div>编号</div>
+            <div>篇名 / 章名</div>
+            <div>字数</div>
+            <div>小节</div>
+            <div>进度</div>
+            <div style="text-align:right">操作</div>
+          </div>`;
+        html += pageItems.map(buildListItem).join('');
+        html += `</div>`;
+        catalogContent.innerHTML = html;
+      } else {
+        /* 卡片模式：若选全部且有多个组，按组显示标题 */
+        if (state.groupFilter === 'all' && book.groups.length > 1 && state.sort === 'default') {
+          let html = '';
+          const byGroup = {};
+          pageItems.forEach(it => {
+            if (!byGroup[it.groupId]) byGroup[it.groupId] = [];
+            byGroup[it.groupId].push(it);
+          });
+
+          book.groups.forEach(g => {
+            const arr = byGroup[g.id];
+            if (!arr || !arr.length) return;
+            const totalInGroup = g.items.length;
+            const fullInGroup = g.items.filter(i => i.status === 'full').length;
+            html += `<section class="group-block">
+              <div class="group-title">
+                <span class="gt-name">${g.name}</span>
+                <span class="gt-meta">共 ${totalInGroup} ${g.unit} · 已译 ${fullInGroup}</span>
+                <span class="gt-line"></span>
+              </div>
+              <div class="dir-grid">
+                ${arr.map(buildCardItem).join('')}
+              </div>
+            </section>`;
+          });
+          catalogContent.innerHTML = html;
+        } else {
+          catalogContent.innerHTML = `<div class="dir-grid">${pageItems.map(buildCardItem).join('')}</div>`;
+        }
+      }
+
+      /* 分页 */
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+      if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+      }
+      let html = '';
+      html += `<button type="button" data-page="prev" ${state.page === 1 ? 'disabled' : ''}>上一页</button>`;
+
+      /* 页码策略：最多显示 7 个 */
+      let start = Math.max(1, state.page - 2);
+      let end = Math.min(totalPages, start + 4);
+      start = Math.max(1, end - 4);
+
+      if (start > 1) {
+        html += `<button type="button" data-page="1">1</button>`;
+        if (start > 2) html += `<button type="button" disabled>…</button>`;
+      }
+      for (let p = start; p <= end; p++) {
+        html += `<button type="button" data-page="${p}" class="${p === state.page ? 'active' : ''}">${p}</button>`;
+      }
+      if (end < totalPages) {
+        if (end < totalPages - 1) html += `<button type="button" disabled>…</button>`;
+        html += `<button type="button" data-page="${totalPages}">${totalPages}</button>`;
+      }
+
+      html += `<button type="button" data-page="next" ${state.page === totalPages ? 'disabled' : ''}>下一页</button>`;
+      pagination.innerHTML = html;
+    }
+
+    function renderCatalogView() {
+      renderBookHeader();
+      renderGroupSidebar();
+      renderStatusSidebar();
+      renderCatalogContent();
+
+      viewCardBtn.classList.toggle('active', state.viewMode === 'card');
+      viewListBtn.classList.toggle('active', state.viewMode === 'list');
+      sortSelect.value = state.sort;
+    }
+
+    /* ============================================================
+       4. 章节详情视图
+       ============================================================ */
+    function getItemByUid(uid) {
+      return currentBook().allItems.find(i => i.uid === uid) || null;
+    }
+
+    function openDetail(uid) {
+      const item = getItemByUid(uid);
+      if (!item) return;
+
+      state.savedCatalogScroll = window.scrollY;
+      state.detailUid = uid;
+      state.detailSubIndex = 0;
+
+      catalogView.classList.add('hidden');
+      detailView.classList.remove('hidden');
+      renderDetailView();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function closeDetail() {
+      detailView.classList.add('hidden');
+      catalogView.classList.remove('hidden');
+      window.scrollTo({ top: state.savedCatalogScroll || 0, behavior: 'auto' });
+    }
+
+    function renderDetailView() {
+      const book = currentBook();
+      const item = getItemByUid(state.detailUid);
+      if (!item) return;
+
+      const detail = generateDetailContent(book, item);
+      const subIdx = Math.max(0, Math.min(state.detailSubIndex, detail.segments.length - 1));
+      state.detailSubIndex = subIdx;
+
+      /* 面包屑 */
+      detailCrumbs.innerHTML = `
+        <a href="#">首页</a><span>/</span>
+        <a href="#">书库</a><span>/</span>
+        <a href="#" id="crumbBook">${book.title}</a><span>/</span>
+        <a href="#" id="crumbGroup">${item.groupName}</a><span>/</span>
+        <span class="current">${item.title}</span>
+      `;
+      const crumbBook = document.getElementById('crumbBook');
+      const crumbGroup = document.getElementById('crumbGroup');
+      if (crumbBook) crumbBook.addEventListener('click', e => { e.preventDefault(); closeDetail(); });
+      if (crumbGroup) {
+        crumbGroup.addEventListener('click', e => {
+          e.preventDefault();
+          state.groupFilter = item.groupId;
+          state.page = 1;
+          closeDetail();
+          renderCatalogView();
+        });
+      }
+
+      /* 左侧小节导航 */
+      detailSubList.innerHTML = detail.segments.map((seg, i) => `
+        <button type="button" class="sub-link ${i === subIdx ? 'active' : ''}" data-sub="${i}">
+          <span class="sub-no">${String(i + 1).padStart(2, '0')}</span>
+          <span>${seg.subTitle}</span>
+        </button>
+      `).join('');
+
+      detailGroupInfo.innerHTML = `
+        <div><b>书名：</b>${book.title}</div>
+        <div><b>卷部：</b>${item.groupName}</div>
+        <div><b>篇次：</b>${item.groupName} · 第 ${item.indexInGroup} ${item.groupUnit}</div>
+        <div><b>译者：</b>典籍译馆校译组</div>
+        <div style="margin-top:8px;">
+          <span class="dc-status status-${item.status}">${STATUS_TEXT[item.status]}</span>
+        </div>
+      `;
+
+      /* 当前小节 */
+      const seg = detail.segments[subIdx];
+
+      detailCard.innerHTML = `
+        <div class="detail-label">章节详情 · ${item.groupName} 第 ${item.indexInGroup} ${item.groupUnit}</div>
+        <h1 class="detail-title">${item.title}</h1>
+        <div class="detail-meta">
+          <span><b>${item.words}</b> 字</span>
+          <span><b>${detail.segments.length}</b> 小节</span>
+          <span>翻译进度：<b>${item.progress}%</b></span>
+          <span>状态：<b>${STATUS_TEXT[item.status]}</b></span>
+        </div>
+
+        <div class="text-section">
+          <div class="seg-heading">
+            <span class="seg-no">小节 ${String(subIdx + 1).padStart(2, '0')} / ${detail.segments.length}</span>
+            <h3>${seg.subTitle}</h3>
+          </div>
+
+          <div class="compare">
+            <div class="compare-box origin">
+              <span class="box-label">原文</span>
+              <p>${seg.origin}</p>
+            </div>
+            <div class="compare-box zh">
+              <span class="box-label">白话译文</span>
+              <p>${seg.zh}</p>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <b>校勘简注：</b>${detail.note}
+          </div>
+        </div>
+      `;
+
+      /* 上一篇 / 下一篇 */
+      const all = book.allItems;
+      const idx = all.findIndex(i => i.uid === item.uid);
+      const prev = all[idx - 1];
+      const next = all[idx + 1];
+
+      detailPrevBtn.disabled = !prev;
+      detailPrevBtnBottom.disabled = !prev;
+      detailNextBtn.disabled = !next;
+      detailNextBtnBottom.disabled = !next;
+
+      detailPrevBtn.textContent = prev ? `← ${prev.title}` : '← 已是第一篇';
+      detailPrevBtnBottom.textContent = prev ? `← ${prev.title}` : '← 已是第一篇';
+      detailNextBtn.textContent = next ? `${next.title} →` : '已是最后一篇 →';
+      detailNextBtnBottom.textContent = next ? `${next.title} →` : '已是最后一篇 →';
+    }
+
+    /* ============================================================
+       5. 事件绑定
+       ============================================================ */
+
+    /* 切换书籍 */
+    bookSelect.addEventListener('change', e => {
+      state.bookId = e.target.value;
+      state.groupFilter = 'all';
+      state.statusFilter = 'all';
+      state.query = '';
+      state.sort = 'default';
+      state.page = 1;
+      catalogSearch.value = '';
+      renderCatalogView();
+    });
+
+    /* 侧栏卷部点击 */
+    groupList.addEventListener('click', e => {
+      const btn = e.target.closest('.group-link');
+      if (!btn) return;
+      state.groupFilter = btn.dataset.group;
+      state.page = 1;
+      renderCatalogView();
+    });
+
+    /* 侧栏状态点击 */
+    statusList.addEventListener('click', e => {
+      const btn = e.target.closest('.status-link');
+      if (!btn) return;
+      state.statusFilter = btn.dataset.status;
+      state.page = 1;
+      renderCatalogView();
+    });
+
+    /* 搜索 */
+    catalogSearch.addEventListener('input', e => {
+      state.query = e.target.value;
+      state.page = 1;
+      renderCatalogView();
+    });
+
+    /* 排序 */
+    sortSelect.addEventListener('change', e => {
+      state.sort = e.target.value;
+      state.page = 1;
+      renderCatalogView();
+    });
+
+    /* 视图切换 */
+    viewCardBtn.addEventListener('click', () => {
+      state.viewMode = 'card';
+      renderCatalogContent();
+      viewCardBtn.classList.add('active');
+      viewListBtn.classList.remove('active');
+    });
+    viewListBtn.addEventListener('click', () => {
+      state.viewMode = 'list';
+      renderCatalogContent();
+      viewListBtn.classList.add('active');
+      viewCardBtn.classList.remove('active');
+    });
+
+    /* 目录点击进入详情 */
+    catalogContent.addEventListener('click', e => {
+      const card = e.target.closest('.dir-card');
+      const row = e.target.closest('.list-row:not(.list-head)');
+      const el = card || row;
+      if (!el) return;
+      const uid = el.dataset.uid;
+      if (uid) openDetail(uid);
+    });
+
+    catalogContent.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const row = e.target.closest('.list-row:not(.list-head)');
+      if (!row) return;
+      e.preventDefault();
+      if (row.dataset.uid) openDetail(row.dataset.uid);
+    });
+
+    /* 分页 */
+    pagination.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-page]');
+      if (!btn || btn.disabled) return;
+      const v = btn.dataset.page;
+      const filtered = getFilteredItems();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+      if (v === 'prev') state.page = Math.max(1, state.page - 1);
+      else if (v === 'next') state.page = Math.min(totalPages, state.page + 1);
+      else state.page = Number(v);
+      renderCatalogContent();
+      window.scrollTo({ top: document.querySelector('.catalog-body').offsetTop - 70, behavior: 'smooth' });
+    });
+
+    /* 开始阅读 */
+    document.getElementById('startReadBtn').addEventListener('click', () => {
+      const first = currentBook().allItems[0];
+      if (first) openDetail(first.uid);
+    });
+
+    /* 详情：返回目录 */
+    backToCatalog.addEventListener('click', closeDetail);
+    backToCatalogBottom.addEventListener('click', closeDetail);
+
+    /* 详情：小节切换 */
+    detailSubList.addEventListener('click', e => {
+      const btn = e.target.closest('.sub-link');
+      if (!btn) return;
+      state.detailSubIndex = Number(btn.dataset.sub);
+      renderDetailView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* 详情：上一篇/下一篇 */
+    function goAdjacentDetail(dir) {
+      const book = currentBook();
+      const item = getItemByUid(state.detailUid);
+      if (!item) return;
+      const idx = book.allItems.findIndex(i => i.uid === item.uid);
+      const target = book.allItems[idx + dir];
+      if (!target) return;
+      state.detailUid = target.uid;
+      state.detailSubIndex = 0;
+      renderDetailView();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    detailPrevBtn.addEventListener('click', () => goAdjacentDetail(-1));
+    detailPrevBtnBottom.addEventListener('click', () => goAdjacentDetail(-1));
+    detailNextBtn.addEventListener('click', () => goAdjacentDetail(1));
+    detailNextBtnBottom.addEventListener('click', () => goAdjacentDetail(1));
+
+    /* 阻止示例导航链接默认跳转 */
+    document.querySelectorAll('.menu a, .logo, .btn-ghost').forEach(el => {
+      el.addEventListener('click', e => e.preventDefault());
+    });
+
+    /* ============================================================
+       6. 初始化
+       ============================================================ */
+    renderBookSelect();
+    renderCatalogView();
+  </script>
+
+</body>
+</html>

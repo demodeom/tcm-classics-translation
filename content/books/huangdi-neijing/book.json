@@ -1,0 +1,42 @@
+{
+  "id": "huangdi-neijing",
+  "title": "黄帝内经",
+  "author": "佚名",
+  "summary": "《黄帝内经》是传世中医经典，由《素问》《灵枢》两部组成，论及脏腑、经脉、病因、诊候与针法等。本站按传世篇次收录原文。",
+  "order": 1,
+  "source": {
+    "citation": "《素问》《灵枢》各八十一篇。《素问》第七十二、七十三篇为后世传本，标为遗篇。"
+  },
+  "parts": [
+    {
+      "id": "suwen",
+      "title": "素问",
+      "expectedChapters": 81,
+      "originalSha256": "5133c5d30898ffa796b4d43e77048d6fac4e1dc7c86defa0252170cb3c16e38f",
+      "source": {
+        "citation": "《重广补注黄帝内经素问》：明嘉靖二十九年（1550）顾从德覆宋刊本等。国家图书馆藏本，书号 05860。",
+        "url": "https://rbook.ncl.edu.tw/NCLSearch/Search/SearchDetail?item=ec95bc112c814df9a7462191ab914fd7fDcyMDky0.4FDl3unFEH_cGJ8LJ901jzVFDA24V_N3i0yZaWCVtYg_&SourceID=0",
+        "transcription": {
+          "label": "中醫笈成电子转录",
+          "url": "https://jicheng.tw/tcm/book/重廣補注黃帝內經素問/"
+        },
+        "note": "原文采用中醫笈成据馆藏本等整理的电子转录，保留其正文用字与标点。王冰注与历代校语可在转录页查阅。"
+      }
+    },
+    {
+      "id": "lingshu",
+      "title": "灵枢",
+      "expectedChapters": 81,
+      "originalSha256": "180a8459ab730ad1c86c1f984143378b0f36a95c80332bc14b63612e93b7f798",
+      "source": {
+        "citation": "《补注释文黄帝素问灵枢经》：明赵府居敬堂刊本等。国家图书馆藏本，书号 05877。",
+        "url": "https://rbook.ncl.edu.tw/NCLSearch/Search/SearchDetail?item=6a063265269341a5979e0bc9bf78083cfDcyMTA30.VDQTMRMjQnNZUryxM7z0LUrd_FXDk_veinxcqFieTR4_&SourceID=0",
+        "transcription": {
+          "label": "中醫笈成电子转录",
+          "url": "https://jicheng.tw/tcm/book/靈樞/index.html"
+        },
+        "note": "原文取中醫笈成整理本，保留其正文用字与标点。卷次按《四部丛刊》本标示。"
+      }
+    }
+  ]
+}

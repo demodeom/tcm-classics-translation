@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上古天真论 · 黄帝内经</title>
+<style>
+:root{
+  --paper:#f7f2e8;
+  --card:#fffdf8;
+  --ink:#302b25;
+  --ink-2:#5b534a;
+  --ink-3:#8d8477;
+  --plum:#b23a4b;
+  --plum-soft:#d98a9a;
+  --plum-mist:#f4e4e7;
+  --line:#e6dccb;
+  --line-soft:#efe7da;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:"Noto Serif SC","Songti SC","STSong","Source Han Serif SC","SimSun",serif;
+  color:var(--ink);
+  line-height:1.9;
+  background:
+    radial-gradient(1100px 560px at 12% -6%, #fcf8f0 0%, transparent 62%),
+    radial-gradient(900px 520px at 92% 6%, #f9eef0 0%, transparent 58%),
+    var(--paper);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  pointer-events:none;z-index:0;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 进度条 */
+.progress{
+  position:fixed;top:0;left:0;height:3px;width:0;z-index:200;
+  background:linear-gradient(90deg,var(--plum-soft),var(--plum));
+  transition:width .08s linear;
+}
+
+/* 花瓣 */
+.petals{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.petal{
+  position:fixed;top:0;
+  border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+  background:radial-gradient(circle at 32% 26%, #fbe3e9, #e5a3b3 68%, #d2849a);
+  animation:fall linear infinite;
+  will-change:transform;
+}
+@keyframes fall{
+  0%  {transform:translate3d(0,-15vh,0) rotate(0deg);}
+  50% {transform:translate3d(26px,52vh,0) rotate(280deg);}
+  100%{transform:translate3d(-14px,115vh,0) rotate(560deg);}
+}
+
+/* 头部 */
+.site-head{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:84px 24px 48px;
+  overflow:hidden;
+}
+.site-head .branch{
+  position:absolute;top:-6px;right:-16px;
+  width:min(340px,52vw);height:auto;
+  opacity:.62;pointer-events:none;
+}
+.site-head .seal{
+  display:inline-block;
+  font-size:.72rem;letter-spacing:.5em;text-indent:.5em;
+  color:var(--plum);
+  border:1px solid #e8c9d0;
+  border-radius:2px;
+  padding:3px 10px 3px 14px;
+  margin-bottom:22px;
+  background:#fffafb;
+}
+.site-head h1{
+  font-size:clamp(2rem,6.4vw,3.1rem);
+  font-weight:600;
+  letter-spacing:.18em;
+  text-indent:.18em;
+  color:#241f19;
+}
+.site-head .sub{
+  margin-top:14px;
+  font-size:.9rem;
+  letter-spacing:.28em;
+  text-indent:.28em;
+  color:var(--ink-3);
+}
+.site-head .rule{
+  width:64px;height:1px;margin:26px auto 0;
+  background:linear-gradient(90deg,transparent,#dcc3c8,transparent);
+}
+
+/* 章首导语 */
+.chapter-intro{
+  position:relative;z-index:1;
+  max-width:720px;
+  margin:0 auto 8px;
+  padding:0 26px 0 22px;
+  border-left:2px solid #eccdd4;
+}
+.chapter-intro p{
+  font-size:1.02rem;
+  line-height:2.1;
+  color:var(--ink-2);
+  letter-spacing:.02em;
+}
+
+/* 工具栏 */
+.toolbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;justify-content:center;flex-wrap:wrap;gap:10px;
+  padding:12px 16px;
+  background:rgba(247,242,232,.82);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(230,220,203,.75);
+  margin:32px 0 34px;
+}
+.seg{
+  display:inline-flex;gap:2px;padding:3px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:999px;
+  box-shadow:0 2px 12px -8px rgba(120,90,60,.5);
+}
+.seg button{
+  font-family:inherit;font-size:.84rem;letter-spacing:.1em;
+  color:var(--ink-2);
+  background:none;border:none;cursor:pointer;
+  padding:6px 16px;border-radius:999px;
+  transition:all .22s ease;
+}
+.seg button:hover{color:var(--plum);}
+.seg button.active{
+  background:var(--plum);color:#fff;
+  box-shadow:0 3px 10px -3px rgba(178,58,75,.55);
+}
+.toolbar .tip{
+  align-self:center;
+  font-size:.74rem;letter-spacing:.08em;color:var(--ink-3);
+}
+
+/* 内容容器 */
+.wrap{
+  position:relative;z-index:1;
+  max-width:840px;margin:0 auto;padding:0 20px 60px;
+}
+
+/* 段落卡片 */
+.sec{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:5px;
+  margin-bottom:26px;
+  overflow:hidden;
+  box-shadow:0 1px 2px rgba(120,90,60,.045), 0 14px 34px -24px rgba(120,90,60,.55);
+  animation:rise .5s ease both;
+}
+@keyframes rise{
+  from{opacity:0;transform:translateY(14px);}
+  to{opacity:1;transform:none;}
+}
+.sec-flower{
+  position:absolute;top:12px;right:14px;
+  width:44px;height:44px;
+  color:#f1d6dc;opacity:.8;
+  pointer-events:none;
+  transition:transform .6s ease, color .6s ease;
+}
+.sec:hover .sec-flower{transform:rotate(26deg) scale(1.07);color:#e8bcc6;}
+
+.sec-head{
+  display:flex;align-items:center;gap:14px;
+  padding:19px 66px 19px 26px;
+  cursor:pointer;user-select:none;
+  border-bottom:1px solid var(--line-soft);
+  transition:background .22s;
+}
+.sec-head:hover{background:linear-gradient(90deg,var(--plum-mist),transparent 72%);}
+.sec-head:focus-visible{outline:2px solid var(--plum-soft);outline-offset:-2px;}
+.sec.collapsed .sec-head{border-bottom-color:transparent;}
+
+.sec-index{
+  flex:none;
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:var(--plum-mist);
+  border:1px solid #eed6db;
+  color:var(--plum);
+  font-size:.92rem;
+}
+.sec-head h2{
+  font-size:1.04rem;font-weight:600;
+  letter-spacing:.1em;color:#2a2520;
+}
+.chev{
+  margin-left:auto;
+  width:18px;height:18px;
+  color:var(--ink-3);
+  transition:transform .28s ease;
+}
+.sec.collapsed .chev{transform:rotate(-90deg);}
+
+.sec-body{padding:4px 26px 24px;}
+.sec.collapsed .sec-body{display:none;}
+
+/* 内容块 */
+.block{padding:18px 0;border-bottom:1px dashed var(--line-soft);}
+.block:last-child{border-bottom:none;padding-bottom:6px;}
+
+.label{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.71rem;letter-spacing:.24em;text-indent:.24em;
+  color:var(--ink-3);
+  margin-bottom:10px;
+}
+.label::before{
+  content:"";width:5px;height:5px;border-radius:50%;
+  background:var(--plum-soft);flex:none;
+}
+
+/* 原文 */
+.block-original .text{
+  font-size:1.1rem;
+  line-height:2.1;
+  letter-spacing:.045em;
+  color:#242019;
+  border-left:2px solid #eccdd4;
+  padding-left:16px;
+}
+
+/* 词条高亮按钮 */
+.term{
+  font-family:inherit;
+  font-size:inherit;
+  color:var(--plum);
+  background:none;
+  border:none;
+  padding:0;
+  cursor:pointer;
+  border-bottom:1px dashed rgba(178,58,75,.45);
+  transition:background .18s, border-color .18s;
+  border-radius:2px 2px 0 0;
+}
+.term:hover,
+.term:focus-visible,
+.term[data-pinned]{
+  background:rgba(217,138,154,.16);
+  border-bottom-color:var(--plum);
+  outline:none;
+}
+
+/* 字词 */
+.wordlist{list-style:none;display:grid;gap:11px;}
+.wordlist li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;}
+.word{
+  flex:0 0 auto;min-width:5.2em;
+  font-size:.9rem;font-weight:600;
+  color:var(--plum);letter-spacing:.04em;
+}
+.def{flex:1 1 12em;font-size:.92rem;color:var(--ink-2);line-height:1.85;}
+
+/* 阅读区（译文/解释 tab） */
+.reading-bar{
+  display:flex;justify-content:flex-start;
+  margin-bottom:12px;
+}
+.seg-sm{
+  display:inline-flex;gap:2px;padding:2px;
+  background:#fdfaf4;
+  border:1px solid var(--line);
+  border-radius:999px;
+}
+.seg-sm button{
+  font-family:inherit;font-size:.76rem;letter-spacing:.08em;
+  color:var(--ink-3);
+  background:none;border:none;cursor:pointer;
+  padding:4px 13px;border-radius:999px;
+  transition:all .2s ease;
+}
+.seg-sm button:hover{color:var(--plum);}
+.seg-sm button.active{
+  background:var(--plum-soft);color:#fff;
+  box-shadow:0 2px 8px -4px rgba(178,58,75,.5);
+}
+.reading-panel{
+  animation:fade .2s ease;
+}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+.reading-panel p{
+  font-size:.97rem;color:var(--ink-2);line-height:2;
+}
+.reading-panel[data-view="explain"] p{color:#4e4740;}
+
+/* 段末展开按钮 */
+.expand-hint{
+  display:block;
+  margin:16px auto 0;
+  font-family:inherit;font-size:.78rem;letter-spacing:.1em;
+  color:var(--ink-3);
+  background:none;
+  border:1px dashed #dcc9b8;
+  border-radius:999px;
+  padding:6px 20px;
+  cursor:pointer;
+  transition:all .22s ease;
+}
+.expand-hint:hover{
+  color:var(--plum);
+  border-color:var(--plum-soft);
+  background:#fdf8f4;
+}
+
+/* 章末收束 */
+.chapter-outro{
+  position:relative;z-index:1;
+  max-width:720px;
+  margin:8px auto 0;
+  padding:28px 26px 0;
+}
+.chapter-outro .outro-rule{
+  width:48px;height:1px;
+  margin:0 auto 22px;
+  background:linear-gradient(90deg,transparent,#dcc3c8,transparent);
+}
+.chapter-outro p{
+  font-size:1.02rem;
+  line-height:2.1;
+  color:#3a342d;
+  letter-spacing:.02em;
+}
+
+/* 页脚 */
+.site-foot{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:56px 24px 72px;
+  color:var(--ink-3);
+}
+.site-foot .fl{width:26px;height:26px;color:#e6bfc8;margin-bottom:14px;}
+.site-foot .quote{
+  font-size:.95rem;letter-spacing:.2em;text-indent:.2em;
+  color:#6a6157;
+}
+.site-foot .meta{
+  margin-top:12px;font-size:.74rem;letter-spacing:.22em;text-indent:.22em;
+}
+
+/* 词条浮层 */
+.term-tip{
+  position:fixed;
+  z-index:300;
+  max-width:320px;
+  background:#fffdf8;
+  border:1px solid #ecd2d8;
+  border-radius:6px;
+  padding:12px 14px;
+  box-shadow:0 12px 32px -12px rgba(80,50,30,.4), 0 2px 6px rgba(80,50,30,.08);
+  font-size:.88rem;
+  line-height:1.8;
+  color:var(--ink-2);
+  animation:tipIn .18s ease;
+}
+@keyframes tipIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+.term-tip[hidden]{display:none;}
+.term-tip .term-tip-word{
+  font-size:.82rem;font-weight:600;color:var(--plum);
+  letter-spacing:.06em;margin-bottom:5px;
+}
+.term-tip .term-tip-def{font-size:.86rem;color:var(--ink-2);}
+.term-tip.is-mobile{
+  left:12px !important;
+  right:12px;
+  bottom:12px;
+  top:auto !important;
+  max-width:none;
+  animation:tipUp .22s ease;
+}
+@keyframes tipUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+/* ============ 视图筛选 ============ */
+body[data-view="original"] .block:not(.block-original){display:none;}
+body[data-view="words"] .block:not(.block-words){display:none;}
+body[data-view="translation"] .block:not(.block-reading){display:none;}
+body[data-view="explain"] .block:not(.block-reading){display:none;}
+
+/* 展开按钮只在原文视图显示 */
+body:not([data-view="original"]) .expand-hint{display:none;}
+
+/* 响应式 */
+@media (max-width:600px){
+  .site-head{padding:64px 20px 40px;}
+  .chapter-intro{padding:0 20px 0 16px;}
+  .sec-head{padding:16px 58px 16px 18px;gap:11px;}
+  .sec-body{padding:2px 18px 20px;}
+  .sec-flower{width:36px;height:36px;top:10px;right:10px;}
+  .block-original .text{font-size:1.02rem;padding-left:13px;}
+  .seg button{padding:6px 12px;font-size:.8rem;}
+  .word{min-width:4.4em;}
+  .term-tip{max-width:calc(100vw - 24px);}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  .petal{display:none;}
+  .sec{animation:none;}
+}
+</style>
+</head>
+<body data-view="original">
+
+<div class="progress" id="progress"></div>
+<div class="petals" id="petals" aria-hidden="true"></div>
+
+<!-- 梅花 symbol -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="plum">
+      <circle cx="50" cy="20" r="16"/>
+      <circle cx="78.5" cy="40.7" r="16"/>
+      <circle cx="67.6" cy="74.3" r="16"/>
+      <circle cx="32.4" cy="74.3" r="16"/>
+      <circle cx="21.5" cy="40.7" r="16"/>
+      <circle cx="50" cy="50" r="7" fill="#fff9ef"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 头部 -->
+<header class="site-head">
+  <svg class="branch" viewBox="0 0 320 200" aria-hidden="true">
+    <path d="M318 8 C250 34 214 52 176 96 C148 130 108 150 58 162"
+          fill="none" stroke="#a98a72" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>
+    <path d="M214 54 C232 36 248 26 268 20"
+          fill="none" stroke="#a98a72" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
+    <path d="M176 96 C190 86 204 82 220 84"
+          fill="none" stroke="#a98a72" stroke-width="1.4" stroke-linecap="round" opacity=".4"/>
+    <use href="#plum" transform="translate(250,4) scale(0.34)"  fill="#d98a9a" opacity=".85"/>
+    <use href="#plum" transform="translate(206,70) scale(0.24)" fill="#e0a3b1" opacity=".72"/>
+    <use href="#plum" transform="translate(36,142) scale(0.28)" fill="#d98a9a" opacity=".78"/>
+    <use href="#plum" transform="translate(160,78) scale(0.18)" fill="#e8bcc6" opacity=".62"/>
+  </svg>
+
+  <div class="seal">素问</div>
+  <h1>上古天真论</h1>
+  <p class="sub">黄帝内经 · 第一篇</p>
+  <div class="rule"></div>
+</header>
+
+<!-- 章首导语 -->
+<section class="chapter-intro" id="chapterIntro"></section>
+
+<!-- 工具栏 -->
+<div class="toolbar">
+  <div class="seg" id="seg">
+    <button data-layer="all">全部</button>
+    <button data-layer="original" class="active">原文</button>
+    <button data-layer="words">字词</button>
+    <button data-layer="translation">译文</button>
+    <button data-layer="explain">解释</button>
+  </div>
+  <span class="tip">点词条看注解 · 点标题折叠</span>
+</div>
+
+<!-- 内容 -->
+<main class="wrap" id="content"></main>
+
+<!-- 章末收束 -->
+<section class="chapter-outro" id="chapterOutro">
+  <div class="outro-rule"></div>
+</section>
+
+<!-- 页脚 -->
+<footer class="site-foot">
+  <svg class="fl" viewBox="0 0 100 100" aria-hidden="true"><use href="#plum" fill="currentColor"/></svg>
+  <p class="quote">恬淡虚无，真气从之；精神内守，病安从来。</p>
+  <p class="meta">《黄帝内经 · 素问》上古天真论</p>
+</footer>
+
+<!-- 词条浮层 -->
+<div class="term-tip" id="termTip" hidden>
+  <div class="term-tip-word"></div>
+  <div class="term-tip-def"></div>
+</div>
+
+<script>
+/* ============================================================
+   章节数据
+   ============================================================ */
+const CHAPTER = {
+  title: '上古天真论',
+  intro: '《黄帝内经·素问》的第一篇《上古天真论》，可以看作一份关于“人如何活到天年、活得有质量”的总纲。它借黄帝与岐伯的问答，把养生的总原则、现代人早衰的病根、男女生命周期的节律，以及四种养生境界依次铺开。',
+  outro: '这一篇读下来，最深的提醒或许不是某一味药、某一个动作，而是一句可以带走的判断：你的消耗，有多少是外界给的，有多少是自己“务快其心”换来的。',
+  segments: [
+    {
+      id:'s01', no:'一', title:'总原则 · 法于阴阳，和于术数',
+      original:'昔在黄帝，生而神灵，弱而能言，幼而徇齐，长而敦敏，成而登天。乃问于天师曰：余闻上古之人，春秋皆度百岁，而动作不衰；今时之人，年半百而动作皆衰者，时世异耶？人将失之耶？岐伯对曰：上古之人，其知道者，法于阴阳，和于术数，食饮有节，起居有常，不妄作劳，故能形与神俱，而尽终其天年，度百岁乃去。',
+      words:[
+        { w:'知道', def:'懂得养生之道。“道”指天地阴阳运行的规律，不是现代汉语“知道”的意思。' },
+        { w:'法于阴阳', def:'取法天地阴阳的节律，让自己的活法跟自然合拍。' },
+        { w:'和于术数', def:'调适养生的具体方法，使身心节拍与自然相合。术数，指调养形神的具体法则。' },
+        { w:'形与神俱', def:'形体与精神一起保全，不分裂、不脱节。' },
+        { w:'天年', def:'先天禀赋所允许的寿数。' }
+      ],
+      translation:'从前的黄帝，生来聪慧通神，幼年就会说话，年幼时敏捷善悟，长大后敦厚勤勉，成年后登上天子之位。他问岐伯：我听说上古的人，年纪都超过百岁，动作却不衰颓；现在的人，刚到五十岁动作就不行了，是时代变了，还是人自己把养生之道丢掉了？岐伯回答：上古那些懂得养生之道的人，取法阴阳的规律，调适养生的方法，饮食有节制，作息有常规，不胡乱消耗劳作，所以形体和精神能一起保全，活满天赋的寿数，过百岁才离开。',
+      explain:'这段话在说一个很朴素的道理：人的身体不是被“老”坏的，常常是被“用”坏的。上古的人未必有什么灵丹妙药，他们只是做到了一件事——让身体的运行节奏，跟外界的大节奏不打架。吃饭、睡觉、干活，都有“度”。今天很多人三十岁就“动作皆衰”，不是因为时间特别残忍，而是因为昼夜颠倒、饮食无节、持续透支，把本该用一百年的底子，几十年就花完了。'
+    },
+    {
+      id:'s02', no:'二', title:'反面教材 · 以酒为浆，以妄为常',
+      original:'今时之人不然也，以酒为浆，以妄为常，醉以入房，以欲竭其精，以耗散其真，不知持满，不时御神，务快其心，逆于生乐，起居无节，故半百而衰也。',
+      words:[
+        { w:'以酒为浆', def:'把酒当水浆一样滥饮。浆，古代日常饮料。' },
+        { w:'以妄为常', def:'把反常当作常态。妄，反常、不循常理。' },
+        { w:'耗散其真', def:'消耗散失人体最根本的真气、本元。真，即真气，与生俱来的生命原动力，存量有限、难以再生。' },
+        { w:'持满', def:'在精气仍然充盈的时候就懂得守住它，而不是等掏空了才后悔。' },
+        { w:'御神', def:'收摄、统御精神，让精神不长期处在耗散状态。' },
+        { w:'务快其心', def:'只求心里一时痛快。' }
+      ],
+      translation:'现在的人不是这样。把酒当水浆滥饮，把反常当作常态，醉后还行房事，用欲望把精气掏空，用嗜好把真气耗散，不知道守住充盈的状态，不善于按时统摄精神，只求心里一时痛快，背离了生命本来的乐趣，起居毫无规律，所以五十岁就衰了。',
+      explain:'这一段几乎可以当作现代生活的诊断书来读。“以酒为浆”对应的是把应酬、熬夜、刷手机当成日常底色；“不知持满”对应的是把身体当成一个可以无限透支的账户，觉得“现在还能撑”就等于“没有问题”。最要命的是最后一句——“务快其心”：只追求当下的爽感，不管这个爽感从哪里扣。刷到凌晨两点的短视频、靠酒精入睡、用高刺激的食物填情绪的洞——每一件都在“快其心”，每一件也都在“散其真”。'
+    },
+    {
+      id:'s03', no:'三', title:'养生总纲 · 恬淡虚无，精神内守',
+      original:'夫上古圣人之教下也，皆谓之虚邪贼风，避之有时，恬淡虚无，真气从之，精神内守，病安从来。是以志闲而少欲，心安而不惧，形劳而不倦，气从以顺，各从其欲，皆得所愿。',
+      words:[
+        { w:'虚邪贼风', def:'乘人体正气虚弱而侵入、伤人于不备的外邪。虚，指邪乘虚而入；贼，指其偷袭如贼。' },
+        { w:'恬淡虚无', def:'内心清净安闲，不堆杂念。恬淡，滋味淡而不厌；虚无，心中不积杂物。' },
+        { w:'真气从之', def:'真气顺畅运行。真气，与生俱来、与谷气并行以充养全身的生命原动力。' },
+        { w:'精神内守', def:'注意力不全向外扑，留一部分照看自己。' },
+        { w:'形劳而不倦', def:'身体劳作却不至于疲倦，累的是身，不是神。' }
+      ],
+      translation:'上古圣人教导下面的人，都强调：对虚邪贼风，要按时避开；内心清净安闲、不装杂念，真气就会顺畅运行；精神守在内部，病从哪里来呢？所以心志安闲、欲望不多，情绪安定而不恐惧，身体劳作却不疲倦，气机顺遂，各人的愿望也都能在适度的范围内得到满足。',
+      explain:'这一段的核心不是“防病”，而是“不制造内耗”。“虚邪贼风”在今天可以不只是风寒，也包括持续消耗你的信息环境、人际关系、工作节奏——知道躲，比硬扛重要。而“恬淡虚无”落到日常，是心里不挂着八件还没发生的事。你可以很忙、很累，但如果心里是清的、不纠结的，累的是身，不是神。反过来，身不累而神一直悬着，才是现代人最大的耗损。'
+    },
+    {
+      id:'s04', no:'四', title:'朴 · 高下不相慕，德全不危',
+      original:'故美其食，任其服，乐其俗，高下不相慕，其民故曰朴。是以嗜欲不能劳其目，淫邪不能惑其心，愚智贤不肖，不惧于物，故合于道。所以能年皆度百岁，而动作不衰者，以其德全不危也。',
+      words:[
+        { w:'美其食', def:'吃什么都觉得甘美，不靠攀比来定义滋味。' },
+        { w:'任其服', def:'穿什么都觉得合宜。任，随意、安于。' },
+        { w:'高下不相慕', def:'地位高的和地位低的不互相羡慕，不拿别人的位置来量自己的日子。' },
+        { w:'朴', def:'朴实。此处的“朴”不是贫穷，而是内在需求没有被外界的比较搅乱。' },
+        { w:'德全不危', def:'身心运作完整，不被内外干扰拆散。德，此处指身心运作的完整性，非道德分数。' }
+      ],
+      translation:'所以吃什么都觉得甘美，穿什么都觉得合宜，喜爱自己的风俗，地位高的和地位低的不互相羡慕，这样的人称得上朴实。因此不正当的嗜欲不会吸引他的眼睛，淫乱邪僻的事物不能惑乱他的心，无论愚笨聪明、能力大小，都不因外物而恐惧焦虑，这样就合于养生之道。他们能过百岁而动作不衰，是因为身心完整、不被内外干扰拆散。',
+      explain:'“高下不相慕”可能是这一篇里对现代人最有针对性的一句话。今天的长寿障碍，很大一部分不是吃得太差、动得太少，而是比较带来的慢性焦虑：刷朋友圈看到别人的进度，回头就觉得自己的人生出了问题。这种焦虑不直接“致病”，但它持续拉高皮质醇，持续消耗恢复能力。“朴”不是躺平，是把评价自己生活的尺子，从别人手里拿回来。尺子在自己手里，气才是顺的。'
+    },
+    {
+      id:'s05', no:'五', title:'女子 · 以七为节',
+      original:'女子七岁，肾气盛，齿更发长。二七而天癸至，任脉通，太冲脉盛，月事以时下，故有子。三七，肾气平均，故真牙生而长极。四七，筋骨坚，发长极，身体盛壮。五七，阳明脉衰，面始焦，发始堕。六七，三阳脉衰于上，面皆焦，发始白。七七，任脉虚，太冲脉衰少，天癸竭，地道不通，故形坏而无子也。',
+      words:[
+        { w:'天癸', def:'肾中精气充盛到一定程度后，启动生殖功能的那股“开关之力”。可理解为身体在特定阶段才会打开的一套生殖程序。' },
+        { w:'真牙', def:'智齿。' },
+        { w:'阳明脉', def:'手阳明大肠经、足阳明胃经。阳明主津液气血，衰则面焦发堕。' },
+        { w:'地道不通', def:'指月经停止，生殖通道闭阻。' },
+        { w:'形坏', def:'形体衰老。' }
+      ],
+      translation:'女子七岁，肾气开始充盛，换牙、头发长长。十四岁天癸成熟，任脉通畅、冲脉旺盛，月经按时来潮，所以能生育。二十一岁肾气均衡充足，智齿生出，发育到顶点。二十八岁筋骨坚实，头发长到最盛，身体壮实。三十五岁阳明脉开始衰退，面部开始憔悴，头发开始脱落。四十二岁三阳脉在上部衰退，面部都憔悴，头发开始变白。四十九岁任脉虚衰，冲脉气血衰少，天癸枯竭，月经停止，所以形体衰老而不再生育。',
+      explain:'很多人把这一段读成“女人三十五就开始老了”，这其实是把节律误读成了衰退判决。它真正在说的是：身体在不同阶段会切换任务。二七到四七，是生殖系统被“打开”的窗口期；五七之后，它开始逐步“关窗”，但关闭一个功能，不等于整个人进入废退。现代医学也确认，女性卵巢功能衰退、绝经，确实与“天癸竭”的描述高度吻合。关键在于：把“生殖窗口的关闭”和“生命质量的下降”分开看。窗口关了，其他的门还在。'
+    },
+    {
+      id:'s06', no:'六', title:'男子 · 以八为节',
+      original:'丈夫八岁，肾气实，发长齿更。二八，肾气盛，天癸至，精气溢写，阴阳和，故能有子。三八，肾气平均，筋骨劲强，故真牙生而长极。四八，筋骨隆盛，肌肉满壮。五八，肾气衰，发堕齿槁。六八，阳气衰竭于上，面焦，发鬓颁白。七八，肝气衰，筋不能动。八八，天癸竭，精少，肾藏衰，形体皆极，则齿发去。',
+      words:[
+        { w:'精气溢写', def:'精气充满而外泄。写，通“泻”。' },
+        { w:'颁白', def:'同“斑白”，头发花白。' },
+        { w:'肾藏衰', def:'肾气衰败。藏，通“脏”。' },
+        { w:'形体皆极', def:'形体精力都到了尽头。极，尽。' }
+      ],
+      translation:'男子八岁，肾气充实，头发长长、更换牙齿。十六岁肾气旺盛，天癸成熟，精气充满而能外泄，男女交合就能生育。二十四岁肾气均衡，筋骨强劲，智齿生出，发育到顶点。三十二岁筋骨隆盛，肌肉丰满壮实。四十岁肾气开始衰退，头发脱落、牙齿枯槁。四十八岁阳气在上部衰竭，面部憔悴，鬓发花白。五十六岁肝气衰退，筋脉活动不灵。六十四岁天癸枯竭，精少，肾脏衰败，形体精力都到尽头，牙齿头发脱落。',
+      explain:'男子的节律以“八”为拍，比女子晚一步进入、也晚一步退出。这里有一句容易被忽略的话：“五八，肾气衰，发堕齿槁”——四十岁，正是很多男性觉得自己“还年轻、还能拼”的年纪，但身体已经进入“肾气始衰”的阶段。不是说要从此收手，而是说：这个阶段之后，同样是熬夜、同样是硬扛，恢复的代价和二十几岁已经不一样了。节律不是在宣判，它是在提醒：你用的方式，得跟着阶段换。'
+    },
+    {
+      id:'s07', no:'七', title:'四种境界 · 真人、至人、圣人、贤人',
+      original:'黄帝曰：余闻上古有真人者，提挈天地，把握阴阳，呼吸精气，独立守神，肌肉若一，故能寿敝天地，无有终时，此其道生。中古之时，有至人者，淳德全道，和于阴阳，调于四时，去世离俗，积精全神，游行天地之间，视听八达之外，此盖益其寿命而强者也，亦归于真人。其次有圣人者，处天地之和，从八风之理，适嗜欲于世俗之间，无恚嗔之心，行不欲离于世，被服章，举不欲观于俗，外不劳形于事，内无思想之患，以恬愉为务，以自得为功，形体不敝，精神不散，亦可以百数。其次有贤人者，法则天地，象似日月，辨列星辰，逆从阴阳，分别四时，将从上古合同于道，亦可使益寿而有极时。',
+      words:[
+        { w:'真人', def:'与道合一、完全合于天地阴阳的人，是《内经》的理想态。' },
+        { w:'提挈天地', def:'掌握、统摄天地造化的大规律。提挈，提举、把握。' },
+        { w:'独立守神', def:'超然独立于外物，精神内守不散。' },
+        { w:'肌肉若一', def:'形体浑然一体，气血周流无滞，形与神不相分裂。' },
+        { w:'寿敝天地', def:'寿命与天地相始终。敝，尽、终。' },
+        { w:'至人', def:'德性淳厚、高度合道但仍带一个“修”的姿态的人。' },
+        { w:'圣人', def:'不离世俗、在人群里做到不被消耗的人。' },
+        { w:'贤人', def:'还在学习、追随规律的人。' }
+      ],
+      translation:'黄帝说：我听说上古有“真人”，能掌握天地造化的规律，把握阴阳消长的枢机，吐纳天地精气，独立于外物而精神内守，形体浑然一体，所以寿命与天地相始终，没有终了之时，这是因合于道而生存。中古有“至人”，德性淳厚、合于大道，和于阴阳、调于四时，远离世俗干扰，积精全神，所以能延寿强身，也归于真人一类。其次有“圣人”，安处于天地的和气之中，顺从八风之理，在世俗间适度满足嗜欲，没有怨恨恼怒之心，行为不离世间，但举止不为世俗所拘，外不使形体被事务所劳，内不使思想成为负担，以恬淡愉悦为要务，以自得为功，所以形体不敝、精神不散，也能活到百岁。再次有“贤人”，取法天地、效象日月、辨别星辰，顺从阴阳、分别四时，追随上古之道，也可以增益寿命，但仍有尽头。',
+      explain:'这四种境界，落到今天可以翻译成四种活法。真人是理想态，几乎没法在通勤和账单里复制。至人是“退到清净处深度养护”的路线。圣人最值得普通人参考——他不离开世俗，照样在人群里过日子，但他做到了一件事：外面的事不把身体拖垮，里面的念头不把自己缠住。用今天的话说，就是工作在做，但不把自我价值全部押上去；关系在处，但不把别人的情绪全部背过来。贤人则是还在学习规律的人，做不到“从心所欲”，但至少知道往哪个方向走。'
+    }
+  ]
+};
+
+/* ============================================================
+   工具
+   ============================================================ */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+/* 段内定位：按 w 在 original 中找 occ 指定的那一次，长词优先占位 */
+function locateTerms(text, words){
+  const targets = [];
+  words.forEach((item, wi) => {
+    const occ = item.occ || 1;
+    let from = 0, count = 0;
+    while (true){
+      const idx = text.indexOf(item.w, from);
+      if (idx === -1) break;
+      count++;
+      if (count === occ){
+        targets.push({ start: idx, end: idx + item.w.length, wi });
+        break;
+      }
+      from = idx + 1;
+    }
+  });
+  targets.sort((a,b) => (b.end - b.start) - (a.end - a.start));
+  const occupied = new Array(text.length).fill(false);
+  const placed = [];
+  for (const t of targets){
+    let ok = true;
+    for (let i = t.start; i < t.end; i++){
+      if (occupied[i]){ ok = false; break; }
+    }
+    if (!ok) continue;
+    for (let i = t.start; i < t.end; i++) occupied[i] = true;
+    placed.push(t);
+  }
+  placed.sort((a,b) => a.start - b.start);
+  return placed;
+}
+
+/* 渲染原文，带高亮按钮 */
+function renderOriginal(text, words, segId){
+  const placed = locateTerms(text, words);
+  if (!placed.length) return esc(text);
+  let html = '', cursor = 0;
+  for (const p of placed){
+    html += esc(text.slice(cursor, p.start));
+    const w = words[p.wi];
+    html += `<button class="term" data-w="${esc(w.w)}" data-def="${esc(w.def)}" data-seg="${segId}">${esc(text.slice(p.start, p.end))}</button>`;
+    cursor = p.end;
+  }
+  html += esc(text.slice(cursor));
+  return html;
+}
+
+/* ============================================================
+   渲染章节
+   ============================================================ */
+const content = document.getElementById('content');
+document.getElementById('chapterIntro').innerHTML = `<p>${CHAPTER.intro}</p>`;
+document.getElementById('chapterOutro').innerHTML =
+  `<div class="outro-rule"></div><p>${CHAPTER.outro}</p>`;
+
+content.innerHTML = CHAPTER.segments.map(seg => {
+  const originalHtml = renderOriginal(seg.original, seg.words, seg.id);
+  const wordsHtml = seg.words.map(w => `
+    <li><span class="word">${esc(w.w)}</span><span class="def">${esc(w.def)}</span></li>
+  `).join('');
+  return `
+  <section class="sec" data-seg="${seg.id}" data-reading="translation">
+    <svg class="sec-flower" viewBox="0 0 100 100" aria-hidden="true">
+      <use href="#plum" fill="currentColor"/>
+    </svg>
+
+    <header class="sec-head" role="button" tabindex="0" aria-expanded="true">
+      <span class="sec-index">${seg.no}</span>
+      <h2>${esc(seg.title)}</h2>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </header>
+
+    <div class="sec-body">
+      <div class="block block-original">
+        <div class="label">原文</div>
+        <p class="text">${originalHtml}</p>
+        <button class="expand-hint" data-seg="${seg.id}">看译文与解释 ↓</button>
+      </div>
+
+      <div class="block block-words">
+        <div class="label">字词</div>
+        <ul class="wordlist">${wordsHtml}</ul>
+      </div>
+
+      <div class="block block-reading">
+        <div class="reading-bar">
+          <div class="seg-sm" role="tablist" aria-label="阅读视图">
+            <button role="tab" data-view="translation" aria-selected="true">译文</button>
+            <button role="tab" data-view="explain" aria-selected="false">现代解释</button>
+          </div>
+        </div>
+        <div class="reading-panel" data-view="translation" role="tabpanel">
+          <p>${esc(seg.translation)}</p>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}).join('');
+
+/* ============================================================
+   折叠
+   ============================================================ */
+function toggleSec(head){
+  const sec = head.parentElement;
+  sec.classList.toggle('collapsed');
+  head.setAttribute('aria-expanded', String(!sec.classList.contains('collapsed')));
+}
+content.addEventListener('click', e => {
+  const head = e.target.closest('.sec-head');
+  if (head) toggleSec(head);
+});
+content.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const head = e.target.closest('.sec-head');
+  if (!head) return;
+  e.preventDefault();
+  toggleSec(head);
+});
+
+/* ============================================================
+   段内 tab：译文 / 现代解释
+   ============================================================ */
+function setReadingView(sec, view){
+  const segId = sec.dataset.seg;
+  const data = CHAPTER.segments.find(s => s.id === segId);
+  if (!data) return;
+  const tabs = sec.querySelectorAll('.seg-sm button');
+  tabs.forEach(b => {
+    const on = b.dataset.view === view;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  const panel = sec.querySelector('.reading-panel');
+  panel.dataset.view = view;
+  panel.innerHTML = view === 'explain'
+    ? `<p>${esc(data.explain)}</p>`
+    : `<p>${esc(data.translation)}</p>`;
+  sec.dataset.reading = view;
+}
+
+// 初始化每段默认译文
+document.querySelectorAll('.sec').forEach(sec => setReadingView(sec, 'translation'));
+
+// 点击 tab
+content.addEventListener('click', e => {
+  const tab = e.target.closest('.seg-sm button');
+  if (!tab) return;
+  const sec = tab.closest('.sec');
+  setReadingView(sec, tab.dataset.view);
+});
+
+/* ============================================================
+   全局视图切换
+   ============================================================ */
+document.getElementById('seg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-layer]');
+  if (!btn) return;
+  const view = btn.dataset.layer;
+  document.querySelectorAll('#seg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.body.dataset.view = view;
+
+  // 切到译文/解释时，同步段内 tab
+  if (view === 'translation' || view === 'explain'){
+    document.querySelectorAll('.sec').forEach(sec => setReadingView(sec, view));
+  }
+});
+
+/* ============================================================
+   段末“看译文与解释”按钮
+   ============================================================ */
+content.addEventListener('click', e => {
+  const btn = e.target.closest('.expand-hint');
+  if (!btn) return;
+  document.body.dataset.view = 'all';
+  document.querySelectorAll('#seg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.layer === 'all');
+  });
+  const sec = btn.closest('.sec');
+  const reading = sec.querySelector('.block-reading');
+  if (reading) reading.scrollIntoView({ behavior:'smooth', block:'center' });
+});
+
+/* ============================================================
+   词条浮层
+   ============================================================ */
+const tip = document.getElementById('termTip');
+const tipWord = tip.querySelector('.term-tip-word');
+const tipDef = tip.querySelector('.term-tip-def');
+const isMobile = window.matchMedia('(max-width: 600px)').matches;
+let activeTerm = null;
+let hideTimer = null;
+
+function showTip(term){
+  if (activeTerm === term) return;
+  hideTipImmediate();
+  activeTerm = term;
+  tipWord.textContent = term.dataset.w;
+  tipDef.textContent = term.dataset.def;
+  tip.hidden = false;
+
+  if (isMobile){
+    tip.classList.add('is-mobile');
+    tip.style.left = '';
+    tip.style.top = '';
+    return;
+  }
+
+  tip.classList.remove('is-mobile');
+  const r = term.getBoundingClientRect();
+  const tw = tip.offsetWidth;
+  const th = tip.offsetHeight;
+  let left = r.left + r.width / 2 - tw / 2;
+  left = Math.max(12, Math.min(left, window.innerWidth - tw - 12));
+  let top = r.bottom + 8;
+  if (top + th > window.innerHeight - 12){
+    top = r.top - th - 8;
+  }
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+
+function hideTipImmediate(){
+  if (!activeTerm) return;
+  tip.hidden = true;
+  activeTerm = null;
+}
+
+function hideTip(){
+  if (!activeTerm) return;
+  tip.hidden = true;
+  activeTerm = null;
+}
+
+// hover 预览（桌面）
+document.addEventListener('mouseover', e => {
+  if (isMobile) return;
+  const t = e.target.closest('.term');
+  if (t && !t.dataset.pinned){
+    clearTimeout(hideTimer);
+    showTip(t);
+  }
+});
+document.addEventListener('mouseout', e => {
+  if (isMobile) return;
+  const t = e.target.closest('.term');
+  if (t && !t.dataset.pinned){
+    hideTimer = setTimeout(hideTip, 140);
+  }
+});
+
+// 点击固定/关闭
+document.addEventListener('click', e => {
+  const t = e.target.closest('.term');
+  if (!t){
+    if (!e.target.closest('.term-tip')) hideTip();
+    return;
+  }
+  if (t.dataset.pinned){
+    delete t.dataset.pinned;
+    hideTip();
+  } else {
+    document.querySelectorAll('.term[data-pinned]').forEach(x => delete x.dataset.pinned);
+    t.dataset.pinned = '1';
+    showTip(t);
+  }
+});
+
+// 浮层内鼠标进入时取消关闭
+tip.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+tip.addEventListener('mouseleave', () => {
+  if (!isMobile && !(activeTerm && activeTerm.dataset.pinned)) hideTip();
+});
+
+// 滚动/缩放时关闭浮层
+window.addEventListener('scroll', () => { if (!isMobile) hideTip(); }, { passive:true });
+window.addEventListener('resize', () => hideTip());
+
+/* ============================================================
+   阅读进度
+   ============================================================ */
+const bar = document.getElementById('progress');
+function updateProgress(){
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  bar.style.width = (h > 0 ? Math.min(window.scrollY / h, 1) * 100 : 0) + '%';
+}
+window.addEventListener('scroll', updateProgress, { passive:true });
+window.addEventListener('resize', updateProgress);
+updateProgress();
+
+/* ============================================================
+   飘落梅花
+   ============================================================ */
+(function makePetals(count){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.getElementById('petals');
+  for (let i = 0; i < count; i++){
+    const p = document.createElement('span');
+    p.className = 'petal';
+    const size = 7 + Math.random() * 9;
+    p.style.width  = size + 'px';
+    p.style.height = (size * 0.82) + 'px';
+    p.style.left   = (Math.random() * 100) + 'vw';
+    p.style.opacity = (0.16 + Math.random() * 0.24).toFixed(2);
+    p.style.animationDuration = (18 + Math.random() * 22) + 's';
+    p.style.animationDelay    = (-Math.random() * 30) + 's';
+    box.appendChild(p);
+  }
+})(6);
+</script>
+</body>
+</html>

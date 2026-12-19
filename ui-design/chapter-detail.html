@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上古天真论第一 · 素问 · 黄帝内经 · 典籍译馆</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  :root{
+    --ink:#1e2227;
+    --ink-2:#565d66;
+    --ink-3:#8b929b;
+    --paper:#fbf9f5;
+    --paper-2:#f2eee5;
+    --card:#ffffff;
+    --accent:#a4402f;
+    --accent-soft:#f5e9e5;
+    --line:#e8e3d9;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--paper);
+    background-image:radial-gradient(rgba(30,34,39,.035) 1px, transparent 1px);
+    background-size:24px 24px;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  /* ---------- 顶部阅读进度条 ---------- */
+  .reading-progress{
+    position:fixed;
+    top:0; left:0; right:0;
+    height:3px;
+    z-index:100;
+    background:transparent;
+    pointer-events:none;
+  }
+  .reading-progress i{
+    display:block;
+    height:100%;
+    width:0;
+    background:linear-gradient(90deg, #c98a6c, var(--accent));
+    transition:width .1s linear;
+  }
+
+  /* ---------- 容器 ---------- */
+  .container{
+    width:100%;
+    max-width:1440px;
+    margin-left:auto;
+    margin-right:auto;
+    padding-left:32px;
+    padding-right:32px;
+  }
+  @media (min-width:1600px){
+    .container{ max-width:1560px; }
+  }
+  @media (min-width:1920px){
+    .container{ max-width:1760px; padding-left:40px; padding-right:40px; }
+  }
+  @media (min-width:2200px){
+    .container{ max-width:2000px; padding-left:48px; padding-right:48px; }
+  }
+  @media (max-width:720px){
+    .container{ padding-left:20px; padding-right:20px; }
+  }
+
+  /* ---------- 导航 ---------- */
+  .nav{
+    position:sticky; top:0; z-index:60;
+    background:rgba(251,249,245,.92);
+    backdrop-filter:blur(14px) saturate(180%);
+    -webkit-backdrop-filter:blur(14px) saturate(180%);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    height:68px;
+    display:flex;
+    align-items:center;
+    gap:24px;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--serif);
+    font-size:1.22rem;
+    font-weight:700;
+    letter-spacing:.06em;
+    color:var(--ink);
+    text-decoration:none;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .seal{
+    width:30px; height:30px;
+    border-radius:8px;
+    background:var(--accent);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif);
+    font-size:.98rem;
+    line-height:1;
+    box-shadow:0 3px 10px -3px rgba(164,64,47,.65);
+    flex-shrink:0;
+  }
+  .menu{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .menu a{
+    font-size:.92rem;
+    color:var(--ink-2);
+    text-decoration:none;
+    padding:8px 15px;
+    border-radius:9px;
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .menu a:hover{ background:var(--accent-soft); color:var(--accent); }
+  .menu a.active{ color:var(--accent); font-weight:600; }
+
+  .btn-ghost{
+    padding:8px 18px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-2);
+    font-size:.88rem;
+    text-decoration:none;
+    transition:.2s;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .btn-ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+  /* ---------- 面包屑 ---------- */
+  .crumbs{
+    padding-top:22px;
+    padding-bottom:6px;
+    font-size:.82rem;
+    color:var(--ink-3);
+  }
+  .crumbs-inner{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .crumbs a{
+    color:var(--ink-2);
+    text-decoration:none;
+    transition:.2s;
+  }
+  .crumbs a:hover{ color:var(--accent); }
+  .crumbs span{ color:var(--ink-3); }
+  .crumbs .current{ color:var(--ink-2); }
+
+  /* ---------- 书籍头部 ---------- */
+  .detail-head{
+    position:relative;
+    overflow:hidden;
+    padding-top:20px;
+    padding-bottom:40px;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(900px 420px at 50% -20%, rgba(164,64,47,.07), transparent 70%),
+      linear-gradient(180deg, #fffdf9 0%, var(--paper) 100%);
+  }
+  .detail-head::after{
+    content:"素";
+    position:absolute;
+    right:1%;
+    top:50%;
+    transform:translateY(-50%);
+    font-family:var(--serif);
+    font-size:clamp(13rem, 18vw, 24rem);
+    line-height:1;
+    color:rgba(164,64,47,.035);
+    pointer-events:none;
+    user-select:none;
+    z-index:0;
+  }
+  .detail-head > .container{
+    position:relative;
+    z-index:1;
+  }
+
+  .head-grid{
+    display:grid;
+    grid-template-columns:minmax(0, 1.15fr) minmax(0, .85fr);
+    gap:44px;
+    align-items:center;
+  }
+
+  .head-main{ min-width:0; }
+
+  .badges{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  .cat-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:32px;
+    padding:4px 10px;
+    border-radius:7px;
+    font-family:var(--serif);
+    font-size:.8rem;
+    font-weight:700;
+    background:#e3eef0;
+    color:#2f5560;
+  }
+  .soft-tag{
+    font-size:.74rem;
+    padding:4px 10px;
+    border-radius:999px;
+    background:var(--paper-2);
+    color:var(--ink-2);
+  }
+  .soft-tag.highlight{
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+
+  .page-title{
+    font-family:var(--serif);
+    font-size:clamp(2rem, 3.4vw, 2.9rem);
+    font-weight:700;
+    letter-spacing:.05em;
+    line-height:1.2;
+  }
+  .page-sub{
+    margin-top:8px;
+    font-family:var(--serif);
+    font-size:.98rem;
+    color:var(--ink-2);
+    letter-spacing:.04em;
+  }
+  .page-intro{
+    margin-top:14px;
+    max-width:640px;
+    font-size:.92rem;
+    line-height:1.8;
+    color:var(--ink-2);
+  }
+
+  .meta-line{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 24px;
+    margin-top:20px;
+    font-size:.84rem;
+    color:var(--ink-3);
+  }
+  .meta-line b{
+    color:var(--ink-2);
+    font-weight:600;
+  }
+
+  .head-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:22px;
+  }
+  .btn-primary{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    height:42px;
+    padding:0 22px;
+    border-radius:11px;
+    border:none;
+    background:var(--accent);
+    color:#fff;
+    font-family:var(--sans);
+    font-size:.9rem;
+    font-weight:600;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.2s;
+    box-shadow:0 12px 26px -16px rgba(164,64,47,.7);
+  }
+  .btn-primary:hover{ background:#8d3626; }
+
+  .btn-secondary{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    height:42px;
+    padding:0 18px;
+    border-radius:11px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-2);
+    font-size:.86rem;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .btn-secondary:hover{
+    border-color:rgba(164,64,47,.35);
+    color:var(--accent);
+  }
+
+  /* 头部右侧统计 */
+  .head-side{
+    display:grid;
+    gap:12px;
+    justify-self:end;
+    width:100%;
+    max-width:460px;
+  }
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:10px;
+  }
+  .stat-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    min-width:0;
+  }
+  .stat-card b{
+    display:block;
+    font-family:var(--serif);
+    font-size:1.45rem;
+    line-height:1.2;
+    font-weight:700;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .stat-card b .unit{
+    font-size:.75rem;
+    font-weight:400;
+    color:var(--ink-3);
+    margin-left:2px;
+  }
+  .stat-card span{
+    display:block;
+    margin-top:4px;
+    font-size:.73rem;
+    letter-spacing:.05em;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+
+  .overall-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px 18px;
+  }
+  .overall-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:10px;
+  }
+  .overall-row b{
+    font-family:var(--serif);
+    font-size:1.45rem;
+    font-weight:700;
+    line-height:1;
+  }
+  .overall-row span{
+    font-size:.78rem;
+    color:var(--ink-3);
+  }
+  .overall-bar{
+    height:6px;
+    border-radius:99px;
+    background:#eee9e0;
+    overflow:hidden;
+  }
+  .overall-bar i{
+    display:block;
+    height:100%;
+    border-radius:99px;
+    background:linear-gradient(90deg, #3d5f66, #213439);
+  }
+
+  /* ---------- 主体 ---------- */
+  .detail-main{
+    position:relative;
+    padding-top:32px;
+    padding-bottom:88px;
+  }
+  .detail-main::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(620px 420px at 4% 18%, rgba(164,64,47,.04), transparent 70%),
+      radial-gradient(620px 420px at 96% 82%, rgba(74,107,122,.05), transparent 70%);
+    pointer-events:none;
+  }
+  .detail-main > .container{
+    position:relative;
+    z-index:1;
+  }
+
+  .detail-layout{
+    display:grid;
+    grid-template-columns:264px minmax(0, 1fr);
+    gap:32px;
+    align-items:start;
+    max-width:1380px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  /* ---------- 左侧小节导航 ---------- */
+  .side-nav{
+    position:sticky;
+    top:88px;
+    display:grid;
+    gap:16px;
+    min-width:0;
+  }
+  .side-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+  }
+  .side-card h3{
+    font-family:var(--serif);
+    font-size:.98rem;
+    font-weight:700;
+    letter-spacing:.05em;
+    margin-bottom:12px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+
+  .nav-list{
+    display:grid;
+    gap:4px;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    padding:10px 11px;
+    border-radius:10px;
+    border:1px solid transparent;
+    background:none;
+    cursor:pointer;
+    text-align:left;
+    font-family:var(--sans);
+    transition:.2s;
+  }
+  .nav-item:hover{
+    background:var(--accent-soft);
+  }
+  .nav-item.active{
+    background:var(--accent-soft);
+    border-color:rgba(164,64,47,.18);
+  }
+  .ni-no{
+    font-family:var(--serif);
+    font-size:.76rem;
+    color:var(--ink-3);
+    width:24px;
+    flex-shrink:0;
+    letter-spacing:.04em;
+  }
+  .nav-item.active .ni-no{
+    color:var(--accent);
+    font-weight:700;
+  }
+  .ni-info{
+    flex:1;
+    min-width:0;
+  }
+  .ni-title{
+    font-family:var(--serif);
+    font-size:.88rem;
+    font-weight:600;
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .nav-item.active .ni-title{ color:var(--accent); }
+  .ni-meta{
+    margin-top:2px;
+    font-size:.72rem;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+  .ni-dot{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:#4c9a57;
+    flex-shrink:0;
+  }
+
+  .tip-card{
+    background:linear-gradient(150deg, #fff 0%, #faf6ef 100%);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px 18px;
+    font-size:.8rem;
+    line-height:1.75;
+    color:var(--ink-2);
+  }
+  .tip-card b{
+    color:var(--accent);
+    font-weight:600;
+  }
+
+  /* ---------- 内容栏 ---------- */
+  .content-col{ min-width:0; }
+
+  .content-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px 16px;
+    margin-bottom:16px;
+    box-shadow:0 18px 44px -38px rgba(30,34,39,.35);
+  }
+  .ct-info{
+    font-size:.82rem;
+    color:var(--ink-3);
+  }
+  .ct-info b{ color:var(--ink-2); }
+  .ct-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .mini-btn{
+    height:32px;
+    padding:0 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    color:var(--ink-2);
+    font-size:.76rem;
+    font-family:var(--sans);
+    cursor:pointer;
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .mini-btn:hover{
+    border-color:rgba(164,64,47,.35);
+    color:var(--accent);
+  }
+
+  /* ---------- 手风琴 ---------- */
+  .acc-list{
+    display:grid;
+    gap:18px;
+  }
+  .acc-section{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 22px 50px -46px rgba(30,34,39,.35);
+  }
+
+  .acc-head{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 20px;
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    text-align:left;
+    font-family:var(--sans);
+    transition:background .2s;
+  }
+  .acc-head:hover{ background:#faf7f1; }
+
+  .ah-index{
+    font-family:var(--serif);
+    font-size:.76rem;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:4px 9px;
+    border-radius:7px;
+    letter-spacing:.04em;
+    flex-shrink:0;
+  }
+  .ah-title{
+    font-family:var(--serif);
+    font-size:1.08rem;
+    font-weight:700;
+    letter-spacing:.03em;
+    color:var(--ink);
+    line-height:1.45;
+  }
+  .ah-meta{
+    margin-left:auto;
+    font-size:.76rem;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+  .ah-arrow{
+    width:10px;
+    height:10px;
+    border-right:2px solid var(--ink-3);
+    border-bottom:2px solid var(--ink-3);
+    transform:rotate(45deg);
+    transition:transform .25s ease;
+    flex-shrink:0;
+    margin-left:4px;
+  }
+  .acc-section.collapsed .ah-arrow{
+    transform:rotate(-135deg);
+  }
+
+  .acc-body-wrap{
+    display:grid;
+    grid-template-rows:1fr;
+    transition:grid-template-rows .3s ease;
+  }
+  .acc-section.collapsed .acc-body-wrap{
+    grid-template-rows:0fr;
+  }
+  .acc-body{
+    overflow:hidden;
+  }
+  .acc-body-inner{
+    padding:0 20px 18px;
+  }
+
+  /* ---------- 段落卡片 ---------- */
+  .para-card{
+    padding:20px 0;
+  }
+  .para-card + .para-card{
+    border-top:1px solid #f0ece3;
+  }
+
+  .para-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .para-no{
+    font-family:var(--serif);
+    font-size:.78rem;
+    color:var(--accent);
+    font-weight:700;
+    letter-spacing:.05em;
+  }
+  .para-status{
+    font-size:.68rem;
+    padding:2px 8px;
+    border-radius:999px;
+    background:#eaf4e8;
+    color:#3f7a3a;
+    font-weight:600;
+  }
+
+  .para-origin{
+    font-family:var(--serif);
+    font-size:1.05rem;
+    line-height:2.05;
+    letter-spacing:.03em;
+    color:var(--ink);
+    background:#faf7f1;
+    border-left:3px solid #c9a58b;
+    border-radius:0 10px 10px 0;
+    padding:14px 18px;
+    margin-bottom:16px;
+  }
+
+  .block{
+    margin-top:14px;
+  }
+  .block-label{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.14em;
+    color:var(--accent);
+    margin-bottom:8px;
+  }
+  .block-label::before{
+    content:"";
+    width:14px;
+    height:2px;
+    border-radius:2px;
+    background:var(--accent);
+    opacity:.6;
+  }
+
+  .trans-text{
+    font-size:.95rem;
+    line-height:1.95;
+    color:var(--ink-2);
+    letter-spacing:.01em;
+  }
+
+  /* 关键字 */
+  .keyword-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:8px 12px;
+  }
+  .kw-item{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    background:#fbf9f5;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:8px 10px;
+    min-width:0;
+  }
+  .kw-item b{
+    font-family:var(--serif);
+    font-size:.86rem;
+    font-weight:700;
+    color:var(--accent);
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .kw-item span{
+    font-size:.82rem;
+    line-height:1.65;
+    color:var(--ink-2);
+  }
+
+  /* 现代化解释 */
+  .modern-block{
+    background:linear-gradient(150deg, #fffdf9, #faf6ef);
+    border:1px solid var(--line);
+    border-left:3px solid var(--accent);
+    border-radius:0 12px 12px 0;
+    padding:14px 18px;
+    margin-top:16px;
+  }
+  .modern-block .block-label{
+    margin-bottom:6px;
+  }
+  .modern-text{
+    font-size:.9rem;
+    line-height:1.9;
+    color:var(--ink-2);
+  }
+  .modern-text em{
+    font-style:normal;
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:44px 0 52px;
+    text-align:center;
+  }
+  footer p{
+    font-family:var(--serif);
+    font-size:.95rem;
+    letter-spacing:.08em;
+    color:var(--ink-2);
+  }
+  footer .copy{
+    margin-top:10px;
+    font-family:var(--sans);
+    font-size:.78rem;
+    letter-spacing:.04em;
+    color:var(--ink-3);
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:1100px){
+    .head-grid{ grid-template-columns:1fr; gap:28px; }
+    .head-side{ justify-self:start; max-width:560px; }
+    .detail-head::after{ display:none; }
+    .detail-layout{
+      grid-template-columns:1fr;
+      max-width:100%;
+    }
+    .side-nav{ position:static; }
+    .nav-list{
+      grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+  }
+
+  @media (max-width:760px){
+    .menu{ display:none; }
+    .btn-ghost{ margin-left:auto; }
+    .nav-list{ grid-template-columns:1fr; }
+    .keyword-grid{ grid-template-columns:1fr; }
+    .acc-head{
+      flex-wrap:wrap;
+      gap:10px;
+      padding:14px 16px;
+    }
+    .ah-meta{
+      margin-left:0;
+      width:100%;
+      order:5;
+    }
+    .ah-arrow{ margin-left:auto; }
+    .acc-body-inner{ padding:0 16px 16px; }
+    .content-toolbar{ padding:10px 12px; }
+  }
+
+  @media (max-width:520px){
+    .page-title{ font-size:1.75rem; }
+    .para-origin{ font-size:1rem; line-height:1.95; padding:12px 14px; }
+    .stat-grid{ grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="reading-progress"><i id="readBar"></i></div>
+
+  <!-- 顶部导航 -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="logo"><span class="seal">译</span>典籍译馆</a>
+      <nav class="menu">
+        <a href="#">首页</a>
+        <a href="#" class="active">书库</a>
+        <a href="#">译者</a>
+        <a href="#">关于</a>
+      </nav>
+      <a href="#" class="btn-ghost">登录</a>
+    </div>
+  </header>
+
+  <!-- 面包屑 -->
+  <div class="crumbs">
+    <div class="container crumbs-inner">
+      <a href="#">首页</a>
+      <span>/</span>
+      <a href="#">书库</a>
+      <span>/</span>
+      <a href="#">黄帝内经</a>
+      <span>/</span>
+      <a href="#">素问</a>
+      <span>/</span>
+      <span class="current">上古天真论第一</span>
+    </div>
+  </div>
+
+  <!-- 篇目头部 -->
+  <section class="detail-head">
+    <div class="container">
+      <div class="head-grid">
+
+        <div class="head-main">
+          <div class="badges">
+            <span class="cat-badge">子</span>
+            <span class="soft-tag">黄帝内经 · 素问</span>
+            <span class="soft-tag">第一篇</span>
+            <span class="soft-tag highlight">逐段精读</span>
+          </div>
+
+          <h1 class="page-title">上古天真论第一</h1>
+          <div class="page-sub">黄帝内经 · 素问 · 卷一</div>
+          <p class="page-intro">
+            全篇以黄帝与岐伯问答展开，论述上古之人为何能年过百岁而动作不衰，
+            提出“法于阴阳，和于术数，食饮有节，起居有常”的养生总纲。
+          </p>
+
+          <div class="meta-line">
+            <span><b>8</b> 段</span>
+            <span><b>3</b> 个小节</span>
+            <span><b>24</b> 个关键字</span>
+            <span>翻译进度：<b>100%</b></span>
+          </div>
+
+          <div class="head-actions">
+            <button class="btn-primary" type="button" id="startReadBtn">开始逐段阅读</button>
+            <a href="#" class="btn-secondary">返回章节目录</a>
+            <a href="#" class="btn-secondary">下一篇：四气调神大论</a>
+          </div>
+        </div>
+
+        <div class="head-side">
+          <div class="stat-grid">
+            <div class="stat-card">
+              <b>8<span class="unit">段</span></b>
+              <span>段落总数</span>
+            </div>
+            <div class="stat-card">
+              <b>3<span class="unit">节</span></b>
+              <span>内容小节</span>
+            </div>
+            <div class="stat-card">
+              <b>100<span class="unit">%</span></b>
+              <span>整篇已译</span>
+            </div>
+            <div class="stat-card">
+              <b>24<span class="unit">词</span></b>
+              <span>关键字注释</span>
+            </div>
+          </div>
+
+          <div class="overall-card">
+            <div class="overall-row">
+              <b>100%</b>
+              <span>本篇章已全部完成</span>
+            </div>
+            <div class="overall-bar"><i style="width:100%"></i></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 主体 -->
+  <main class="detail-main">
+    <div class="container">
+      <div class="detail-layout">
+
+        <!-- 左侧小节导航 -->
+        <aside class="side-nav">
+
+          <div class="side-card">
+            <h3>本篇小节</h3>
+            <div class="nav-list" id="sideNavList">
+              <button class="nav-item active" type="button" data-target="sec-1">
+                <span class="ni-no">01</span>
+                <div class="ni-info">
+                  <div class="ni-title">古今养生之问</div>
+                  <div class="ni-meta">第 1–3 段 · 3 段</div>
+                </div>
+                <span class="ni-dot" title="已译"></span>
+              </button>
+
+              <button class="nav-item" type="button" data-target="sec-2">
+                <span class="ni-no">02</span>
+                <div class="ni-info">
+                  <div class="ni-title">圣人之教与内守</div>
+                  <div class="ni-meta">第 4–5 段 · 2 段</div>
+                </div>
+                <span class="ni-dot" title="已译"></span>
+              </button>
+
+              <button class="nav-item" type="button" data-target="sec-3">
+                <span class="ni-no">03</span>
+                <div class="ni-info">
+                  <div class="ni-title">恬惔虚无，德全不危</div>
+                  <div class="ni-meta">第 6–8 段 · 3 段</div>
+                </div>
+                <span class="ni-dot" title="已译"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="side-card tip-card">
+            <b>阅读说明：</b>
+            每个小节包含连续的若干段，段落顺序保持原文次序不变。
+            点击右侧小节标题可折叠或展开；点击左侧小节可快速定位。
+          </div>
+
+        </aside>
+
+        <!-- 右侧内容 -->
+        <section class="content-col">
+
+          <div class="content-toolbar">
+            <div class="ct-info">
+              共 <b>3</b> 个小节 · <b>8</b> 段 · 默认全部展开
+            </div>
+            <div class="ct-actions">
+              <button class="mini-btn" type="button" id="expandAll">展开全部</button>
+              <button class="mini-btn" type="button" id="collapseAll">折叠全部</button>
+            </div>
+          </div>
+
+          <div class="acc-list" id="accList">
+
+            <!-- ============ 小节一 ============ -->
+            <section class="acc-section" id="sec-1">
+              <button class="acc-head" type="button" aria-expanded="true">
+                <span class="ah-index">01</span>
+                <span class="ah-title">古今养生之问</span>
+                <span class="ah-meta">第 1–3 段 · 3 段</span>
+                <span class="ah-arrow"></span>
+              </button>
+
+              <div class="acc-body-wrap">
+                <div class="acc-body">
+                  <div class="acc-body-inner">
+
+                    <!-- 第1段 -->
+                    <article class="para-card" id="p-1">
+                      <div class="para-top">
+                        <span class="para-no">第 1 段</span>
+                        <span class="para-status">已译</span>
+                      </div>
+
+                      <div class="para-origin">
+                        昔在黄帝，生而神灵，弱而能言，幼而徇齐，长而敦敏，成而登天。乃问于天师曰：余闻上古之人，春秋皆度百岁，而动作不衰；今时之人，年半百而动作皆衰者，时世异耶？人将失之耶？
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">整段译文</div>
+                        <p class="trans-text">
+                          从前的黄帝，生来十分聪颖，很小就能说话，幼年时思维敏捷，长大后敦厚勤勉，成年后登上天子之位。他向天师岐伯问道：我听说上古时代的人，年龄都能超过百岁，行动举止却不显衰老；现在的人，年龄刚过五十，动作就变得衰弱无力，这是因为时代不同了，还是人们自己失去了养生之道呢？
+                        </p>
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">关键字</div>
+                        <div class="keyword-grid">
+                          <div class="kw-item"><b>天师</b><span>岐伯，黄帝的医道老师。</span></div>
+                          <div class="kw-item"><b>春秋</b><span>年龄、岁数。</span></div>
+                          <div class="kw-item"><b>动作</b><span>行动举止，这里指身体活动能力。</span></div>
+                          <div class="kw-item"><b>时世异耶</b><span>是时代环境不同了吗？</span></div>
+                        </div>
+                      </div>
+
+                      <div class="block modern-block">
+                        <div class="block-label">现代化解释</div>
+                        <p class="modern-text">
+                          这一段用“古今对比”抛出全篇的核心问题：为什么古人百岁仍不衰老，今人五十岁就衰败？
+                          放到今天，就像在问：“为什么过去的人身体底子好，现在的人却早早进入亚健康？”
+                          比如现代人长期熬夜、久坐、饮食不规律，三十多岁就出现腰酸背痛、精力下降，这正是《内经》要讨论的“早衰”问题。
+                        </p>
+                      </div>
+                    </article>
+
+                    <!-- 第2段 -->
+                    <article class="para-card" id="p-2">
+                      <div class="para-top">
+                        <span class="para-no">第 2 段</span>
+                        <span class="para-status">已译</span>
+                      </div>
+
+                      <div class="para-origin">
+                        岐伯对曰：上古之人，其知道者，法于阴阳，和于术数，食饮有节，起居有常，不妄作劳，故能形与神俱，而尽终其天年，度百岁乃去。
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">整段译文</div>
+                        <p class="trans-text">
+                          岐伯回答说：上古时代懂得养生之道的人，能够取法于天地阴阳的变化，调和于各种养生方法，饮食有节制，作息有规律，不胡乱操劳，所以能使形体与精神协调统一，活到天赋的自然寿命，超过百岁才离开人世。
+                        </p>
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">关键字</div>
+                        <div class="keyword-grid">
+                          <div class="kw-item"><b>知道</b><span>懂得养生之道，不是现代“知道”的意思。</span></div>
+                          <div class="kw-item"><b>法于阴阳</b><span>取法、顺应天地阴阳变化规律。</span></div>
+                          <div class="kw-item"><b>和于术数</b><span>调和于各种养生方法、技术。</span></div>
+                          <div class="kw-item"><b>形与神俱</b><span>形体与精神协调统一。</span></div>
+                        </div>
+                      </div>
+
+                      <div class="block modern-block">
+                        <div class="block-label">现代化解释</div>
+                        <p class="modern-text">
+                          这一段是全书养生总纲：<em>顺应自然、饮食有节、作息规律、不过度操劳</em>。
+                          换成现代生活，就是定时吃饭、不熬夜、适度运动、工作和休息保持平衡。
+                          很多人以为养生是吃补品，其实《内经》更强调“不妄作劳”——不要透支身体，让形体和精神都保持在稳定状态。
+                        </p>
+                      </div>
+                    </article>
+
+                    <!-- 第3段 -->
+                    <article class="para-card" id="p-3">
+                      <div class="para-top">
+                        <span class="para-no">第 3 段</span>
+                        <span class="para-status">已译</span>
+                      </div>
+
+                      <div class="para-origin">
+                        今时之人不然也，以酒为浆，以妄为常，醉以入房，以欲竭其精，以耗散其真，不知持满，不时御神，务快其心，逆于生乐，起居无节，故半百而衰也。
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">整段译文</div>
+                        <p class="trans-text">
+                          现在的人却不是这样，他们把酒当作水浆一样贪饮，把妄为当作常态，酒醉之后还行房事，纵情色欲以耗竭精气，离散真元，不知道保持精气充盈，不能及时调养精神，只求一时快乐，违背生命乐趣，起居没有规律，所以五十岁左右就衰老了。
+                        </p>
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">关键字</div>
+                        <div class="keyword-grid">
+                          <div class="kw-item"><b>以酒为浆</b><span>把酒当作水浆，形容饮酒过度。</span></div>
+                          <div class="kw-item"><b>以妄为常</b><span>把不正常的生活方式当作常态。</span></div>
+                          <div class="kw-item"><b>耗散其真</b><span>耗散人体的真元之气。</span></div>
+                          <div class="kw-item"><b>不时御神</b><span>不善调养、驾驭精神。</span></div>
+                        </div>
+                      </div>
+
+                      <div class="block modern-block">
+                        <div class="block-label">现代化解释</div>
+                        <p class="modern-text">
+                          这段剖析“早衰”的原因，放到现代几乎条条对应：酗酒、作息混乱、纵欲、追求即时快感、不注意休息。
+                          “以妄为常”尤其贴切——把熬夜当常态、把外卖当正餐、把疲劳当努力。
+                          《内经》并不是反对享受生活，而是提醒：<em>不要用透支身体的方式换取短暂快乐</em>。
+                        </p>
+                      </div>
+                    </article>
+
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ============ 小节二 ============ -->
+            <section class="acc-section" id="sec-2">
+              <button class="acc-head" type="button" aria-expanded="true">
+                <span class="ah-index">02</span>
+                <span class="ah-title">圣人之教与内守</span>
+                <span class="ah-meta">第 4–5 段 · 2 段</span>
+                <span class="ah-arrow"></span>
+              </button>
+
+              <div class="acc-body-wrap">
+                <div class="acc-body">
+                  <div class="acc-body-inner">
+
+                    <!-- 第4段 -->
+                    <article class="para-card" id="p-4">
+                      <div class="para-top">
+                        <span class="para-no">第 4 段</span>
+                        <span class="para-status">已译</span>
+                      </div>
+
+                      <div class="para-origin">
+                        夫上古圣人之教下也，皆谓之虚邪贼风，避之有时，恬惔虚无，真气从之，精神内守，病安从来。
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">整段译文</div>
+                        <p class="trans-text">
+                          上古圣贤教导民众时，总是强调要适时回避虚邪贼风，心境安闲清静、没有贪欲，使真气顺从调和，精神守持于内而不耗散，疾病又怎么会发生呢？
+                        </p>
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">关键字</div>
+                        <div class="keyword-grid">
+                          <div class="kw-item"><b>虚邪贼风</b><span>外界致病因素，泛指风寒暑湿等邪气。</span></div>
+                          <div class="kw-item"><b>避之有时</b><span>根据时节适时回避。</span></div>
+                          <div class="kw-item"><b>恬惔虚无</b><span>心境恬淡安静，没有过多贪欲。</span></div>
+                          <div class="kw-item"><b>精神内守</b><span>精神守持于内，不向外耗散。</span></div>
+                        </div>
+                      </div>
+
+                      <div class="block modern-block">
+                        <div class="block-label">现代化解释</div>
+                        <p class="modern-text">
+                          这一段讲“预防为主”：对外避开致病因素，对内保持心态平和、精神内守。
+                          现代对应就是：换季注意防感冒，远离污染和病毒；减少焦虑内耗，避免信息过载。
+                          所谓“恬惔虚无”，不是什么都不想，而是<em>不被欲望和情绪牵着走</em>，让身心处在安定状态。
+                        </p>
+                      </div>
+                    </article>
+
+                    <!-- 第5段 -->
+                    <article class="para-card" id="p-5">
+                      <div class="para-top">
+                        <span class="para-no">第 5 段</span>
+                        <span class="para-status">已译</span>
+                      </div>
+
+                      <div class="para-origin">
+                        是以志闲而少欲，心安而不惧，形劳而不倦，气从以顺，各从其欲，皆得所愿。
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">整段译文</div>
+                        <p class="trans-text">
+                          因此情志安闲而少有贪欲，心境安定而无所畏惧，身体劳动却不感到疲倦，真气顺从调和，每个人都能顺从其合理欲望，也都能够实现自己的愿望。
+                        </p>
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">关键字</div>
+                        <div class="keyword-grid">
+                          <div class="kw-item"><b>志闲</b><span>情志安闲，不躁动。</span></div>
+                          <div class="kw-item"><b>少欲</b><span>减少过度的欲望。</span></div>
+                          <div class="kw-item"><b>形劳而不倦</b><span>身体劳作但不至于疲惫透支。</span></div>
+                          <div class="kw-item"><b>气从以顺</b><span>真气顺从调和。</span></div>
+                        </div>
+                      </div>
+
+                      <div class="block modern-block">
+                        <div class="block-label">现代化解释</div>
+                        <p class="modern-text">
+                          这一段强调“心态少欲、身体劳逸适度”。
+                          现代人容易欲望过多、焦虑内卷，结果身心俱疲。
+                          《内经》提倡的是：<em>欲望适度、心态安定、劳动但不过度</em>。
+                          比如工作努力但不长期加班透支，有目标但不被攀比裹挟，这就是“形劳而不倦”的现代版本。
+                        </p>
+                      </div>
+                    </article>
+
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ============ 小节三 ============ -->
+            <section class="acc-section" id="sec-3">
+              <button class="acc-head" type="button" aria-expanded="true">
+                <span class="ah-index">03</span>
+                <span class="ah-title">恬惔虚无，德全不危</span>
+                <span class="ah-meta">第 6–8 段 · 3 段</span>
+                <span class="ah-arrow"></span>
+              </button>
+
+              <div class="acc-body-wrap">
+                <div class="acc-body">
+                  <div class="acc-body-inner">
+
+                    <!-- 第6段 -->
+                    <article class="para-card" id="p-6">
+                      <div class="para-top">
+                        <span class="para-no">第 6 段</span>
+                        <span class="para-status">已译</span>
+                      </div>
+
+                      <div class="para-origin">
+                        故美其食，任其服，乐其俗，高下不相慕，其民故曰朴。
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">整段译文</div>
+                        <p class="trans-text">
+                          所以人们以自己吃的食物为美，以自己穿的衣服为合适，乐于自己的风俗习惯，地位高低之间不互相羡慕，这样的民众可以称为淳朴。
+                        </p>
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">关键字</div>
+                        <div class="keyword-grid">
+                          <div class="kw-item"><b>美其食</b><span>以自己所吃的食物为美。</span></div>
+                          <div class="kw-item"><b>任其服</b><span>随自己所宜而穿衣。</span></div>
+                          <div class="kw-item"><b>乐其俗</b><span>乐于自己的风俗习惯。</span></div>
+                          <div class="kw-item"><b>朴</b><span>淳朴、质朴。</span></div>
+                        </div>
+                      </div>
+
+                      <div class="block modern-block">
+                        <div class="block-label">现代化解释</div>
+                        <p class="modern-text">
+                          这一段讲“不攀比、安于自己的生活”。
+                          现代对应就是：不盲目攀比消费、不被“别人过得更好”的焦虑绑架，知足常乐。
+                          “高下不相慕”并不是让人躺平，而是提醒：<em>把注意力放回自己的生活，减少无谓的羡慕和内耗</em>。
+                        </p>
+                      </div>
+                    </article>
+
+                    <!-- 第7段 -->
+                    <article class="para-card" id="p-7">
+                      <div class="para-top">
+                        <span class="para-no">第 7 段</span>
+                        <span class="para-status">已译</span>
+                      </div>
+
+                      <div class="para-origin">
+                        是以嗜欲不能劳其目，淫邪不能惑其心，愚智贤不肖，不惧于物，故合于道。
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">整段译文</div>
+                        <p class="trans-text">
+                          因此嗜好欲望不能扰乱他的眼目，淫乱邪僻不能迷惑他的心志，无论愚笨、聪明、贤能还是不肖，都不被外物惊扰牵动，所以合乎养生之道。
+                        </p>
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">关键字</div>
+                        <div class="keyword-grid">
+                          <div class="kw-item"><b>嗜欲</b><span>嗜好与欲望。</span></div>
+                          <div class="kw-item"><b>淫邪</b><span>淫乱邪僻之事。</span></div>
+                          <div class="kw-item"><b>不惧于物</b><span>不被外物惊扰、牵动。</span></div>
+                          <div class="kw-item"><b>合于道</b><span>符合养生之道。</span></div>
+                        </div>
+                      </div>
+
+                      <div class="block modern-block">
+                        <div class="block-label">现代化解释</div>
+                        <p class="modern-text">
+                          这一段是说：不被欲望和外界诱惑牵着走。
+                          现代生活里，手机信息轰炸、消费主义诱导、短视频沉迷，都是“劳其目”“惑其心”的来源。
+                          无论聪明还是普通，如果做到<em>不被外物扰动</em>，就接近养生之道了。
+                        </p>
+                      </div>
+                    </article>
+
+                    <!-- 第8段 -->
+                    <article class="para-card" id="p-8">
+                      <div class="para-top">
+                        <span class="para-no">第 8 段</span>
+                        <span class="para-status">已译</span>
+                      </div>
+
+                      <div class="para-origin">
+                        所以能年皆度百岁而动作不衰者，以其德全不危也。
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">整段译文</div>
+                        <p class="trans-text">
+                          所以能够年龄都超过百岁而行动不衰老，是因为他们养生之德完备而不陷入危险。
+                        </p>
+                      </div>
+
+                      <div class="block">
+                        <div class="block-label">关键字</div>
+                        <div class="keyword-grid">
+                          <div class="kw-item"><b>德全</b><span>养生之道完备，全面践行。</span></div>
+                          <div class="kw-item"><b>不危</b><span>不陷入危险、不衰败。</span></div>
+                        </div>
+                      </div>
+
+                      <div class="block modern-block">
+                        <div class="block-label">现代化解释</div>
+                        <p class="modern-text">
+                          这是全篇总结：长寿不衰的关键，是<em>全面践行养生之道</em>，不是靠单一补品或偏方。
+                          饮食、起居、情志、劳作，哪一项长期失衡，都会影响身体。
+                          现代健康管理也强调综合生活方式，这与“德全不危”的思想完全一致。
+                        </p>
+                      </div>
+                    </article>
+
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          </div>
+
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer>
+    <div class="container">
+      <p>典籍译馆 · 让古籍活在当下</p>
+      <p class="copy">© 2025 典籍译馆 · 本站译文仅供学习与交流</p>
+    </div>
+  </footer>
+
+  <script>
+    const sections = Array.from(document.querySelectorAll('.acc-section'));
+    const navItems = Array.from(document.querySelectorAll('.nav-item'));
+    const readBar = document.getElementById('readBar');
+    const expandAllBtn = document.getElementById('expandAll');
+    const collapseAllBtn = document.getElementById('collapseAll');
+
+    /* 切换单个小节展开/折叠 */
+    function setCollapsed(sec, collapsed) {
+      sec.classList.toggle('collapsed', collapsed);
+      const head = sec.querySelector('.acc-head');
+      if (head) head.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+
+    sections.forEach(sec => {
+      const head = sec.querySelector('.acc-head');
+      head.addEventListener('click', () => {
+        const isCollapsed = sec.classList.contains('collapsed');
+        setCollapsed(sec, !isCollapsed);
+        updateActiveByScroll();
+      });
+    });
+
+    /* 展开全部 / 折叠全部 */
+    expandAllBtn.addEventListener('click', () => {
+      sections.forEach(sec => setCollapsed(sec, false));
+    });
+
+    collapseAllBtn.addEventListener('click', () => {
+      sections.forEach(sec => setCollapsed(sec, true));
+    });
+
+    /* 左侧导航点击：展开对应小节并滚动 */
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const targetId = item.dataset.target;
+        const sec = document.getElementById(targetId);
+        if (!sec) return;
+
+        setCollapsed(sec, false);
+
+        const navHeight = document.querySelector('.nav').offsetHeight || 68;
+        const top = sec.getBoundingClientRect().top + window.scrollY - navHeight - 18;
+        window.scrollTo({ top, behavior: 'smooth' });
+      });
+    });
+
+    /* 滚动时更新左侧高亮与阅读进度 */
+    let ticking = false;
+
+    function updateActiveByScroll() {
+      const scrollPos = window.scrollY + 130;
+      let currentId = sections[0] ? sections[0].id : '';
+
+      sections.forEach(sec => {
+        const top = sec.getBoundingClientRect().top + window.scrollY;
+        if (top <= scrollPos) currentId = sec.id;
+      });
+
+      navItems.forEach(item => {
+        item.classList.toggle('active', item.dataset.target === currentId);
+      });
+    }
+
+    function updateReadBar() {
+      const h = document.documentElement;
+      const maxScroll = h.scrollHeight - h.clientHeight;
+      const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+      readBar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          updateActiveByScroll();
+          updateReadBar();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+
+    /* 开始逐段阅读 */
+    document.getElementById('startReadBtn').addEventListener('click', () => {
+      const first = sections[0];
+      if (!first) return;
+      setCollapsed(first, false);
+      const navHeight = document.querySelector('.nav').offsetHeight || 68;
+      const top = first.getBoundingClientRect().top + window.scrollY - navHeight - 18;
+      window.scrollTo({ top, behavior: 'smooth' });
+    });
+
+    /* 阻止示例链接跳转 */
+    document.querySelectorAll('.menu a, .logo, .btn-ghost, .crumbs a, .btn-secondary').forEach(el => {
+      el.addEventListener('click', e => e.preventDefault());
+    });
+
+    /* 初始化 */
+    updateActiveByScroll();
+    updateReadBar();
+  </script>
+
+</body>
+</html>

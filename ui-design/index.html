@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>典籍译馆 · 让千年典籍触手可及</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  :root{
+    --ink:#1e2227;
+    --ink-2:#565d66;
+    --ink-3:#8b929b;
+    --paper:#fbf9f5;
+    --paper-2:#f2eee5;
+    --card:#ffffff;
+    --accent:#a4402f;
+    --accent-soft:#f5e9e5;
+    --line:#e8e3d9;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--paper);
+    background-image:radial-gradient(rgba(30,34,39,.035) 1px, transparent 1px);
+    background-size:24px 24px;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  /* ---------- 容器：可靠居中 + 左右留白 ---------- */
+  .container{
+    width:100%;
+    max-width:1440px;
+    margin-left:auto;
+    margin-right:auto;
+    padding-left:32px;
+    padding-right:32px;
+  }
+  @media (min-width:1600px){
+    .container{ max-width:1560px; }
+  }
+  @media (min-width:1920px){
+    .container{ max-width:1760px; padding-left:40px; padding-right:40px; }
+  }
+  @media (min-width:2200px){
+    .container{ max-width:2000px; padding-left:48px; padding-right:48px; }
+  }
+  @media (max-width:720px){
+    .container{ padding-left:20px; padding-right:20px; }
+  }
+
+  /* ---------- 导航 ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(251,249,245,.9);
+    backdrop-filter:blur(14px) saturate(180%);
+    -webkit-backdrop-filter:blur(14px) saturate(180%);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    height:68px;
+    display:flex;
+    align-items:center;
+    gap:24px;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--serif);
+    font-size:1.22rem;
+    font-weight:700;
+    letter-spacing:.06em;
+    color:var(--ink);
+    text-decoration:none;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .seal{
+    width:30px; height:30px;
+    border-radius:8px;
+    background:var(--accent);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif);
+    font-size:.98rem;
+    line-height:1;
+    box-shadow:0 3px 10px -3px rgba(164,64,47,.65);
+    flex-shrink:0;
+  }
+  .menu{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .menu a{
+    font-size:.92rem;
+    color:var(--ink-2);
+    text-decoration:none;
+    padding:8px 15px;
+    border-radius:9px;
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .menu a:hover{ background:var(--accent-soft); color:var(--accent); }
+  .menu a.active{ color:var(--accent); font-weight:600; }
+
+  .btn-ghost{
+    padding:8px 18px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-2);
+    font-size:.88rem;
+    text-decoration:none;
+    transition:.2s;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .btn-ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+  /* ---------- Hero：双栏 ---------- */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    padding-top:84px;
+    padding-bottom:76px;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(900px 420px at 50% -12%, rgba(164,64,47,.08), transparent 70%),
+      linear-gradient(180deg, #fffdf9 0%, var(--paper) 100%);
+  }
+  .hero::after{
+    content:"譯";
+    position:absolute;
+    right:-1%;
+    top:50%;
+    transform:translateY(-50%);
+    font-family:var(--serif);
+    font-size:clamp(14rem, 20vw, 24rem);
+    line-height:1;
+    color:rgba(164,64,47,.04);
+    pointer-events:none;
+    user-select:none;
+    z-index:0;
+  }
+  .hero-grid{
+    position:relative;
+    z-index:1;
+    display:grid;
+    grid-template-columns:minmax(0, 1.08fr) minmax(0, .92fr);
+    gap:56px;
+    align-items:center;
+  }
+  .hero-left{ min-width:0; }
+  .hero-right{ min-width:0; display:grid; gap:16px; }
+
+  .eyebrow{
+    display:inline-block;
+    font-size:.78rem;
+    letter-spacing:.22em;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:7px 17px;
+    border-radius:999px;
+    border:1px solid rgba(164,64,47,.14);
+    margin-bottom:22px;
+  }
+  .hero-left h1{
+    font-family:var(--serif);
+    font-size:clamp(2.2rem, 4vw, 3.8rem);
+    font-weight:700;
+    letter-spacing:.04em;
+    line-height:1.2;
+  }
+  .hero-left h1 em{ font-style:normal; color:var(--accent); }
+
+  .sub{
+    margin-top:20px;
+    max-width:560px;
+    font-size:1rem;
+    line-height:1.85;
+    color:var(--ink-2);
+  }
+
+  .search{
+    margin-top:32px;
+    max-width:560px;
+    display:flex;
+    gap:8px;
+    padding:8px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:0 18px 44px -26px rgba(30,34,39,.35);
+    transition:.25s;
+  }
+  .search:focus-within{
+    border-color:rgba(164,64,47,.4);
+    box-shadow:0 18px 44px -22px rgba(164,64,47,.4);
+  }
+  .search input{
+    flex:1;
+    min-width:0;
+    border:none;
+    outline:none;
+    background:transparent;
+    padding:0 16px;
+    font-size:.97rem;
+    font-family:var(--sans);
+    color:var(--ink);
+  }
+  .search input::placeholder{ color:var(--ink-3); }
+  .search button{
+    border:none;
+    cursor:pointer;
+    height:44px;
+    padding:0 26px;
+    border-radius:11px;
+    background:var(--accent);
+    color:#fff;
+    font-family:var(--sans);
+    font-size:.95rem;
+    font-weight:600;
+    letter-spacing:.06em;
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .search button:hover{ background:#8d3626; }
+
+  /* 修复统计区错位 */
+  .stats{
+    display:flex;
+    align-items:flex-start;
+    gap:48px;
+    margin-top:40px;
+    flex-wrap:wrap;
+  }
+  .stat{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    min-width:0;
+  }
+  .stat b{
+    display:block;
+    font-family:var(--serif);
+    font-size:32px;
+    line-height:1.2;
+    font-weight:700;
+    letter-spacing:.02em;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .stat b .unit{
+    font-size:15px;
+    font-weight:400;
+    margin-left:2px;
+  }
+  .stat span{
+    display:block;
+    margin-top:6px;
+    font-size:13px;
+    letter-spacing:.08em;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+
+  /* Hero 右侧卡片 */
+  .quote-card{
+    position:relative;
+    background:linear-gradient(150deg, #fff 0%, #faf6ef 100%);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:26px 28px;
+    box-shadow:0 22px 48px -32px rgba(30,34,39,.45);
+    overflow:hidden;
+  }
+  .quote-card::before{
+    content:"“";
+    position:absolute;
+    right:14px;
+    top:-10px;
+    font-family:var(--serif);
+    font-size:5.5rem;
+    line-height:1;
+    color:rgba(164,64,47,.12);
+    pointer-events:none;
+  }
+  .quote-label{
+    font-size:.72rem;
+    letter-spacing:.2em;
+    color:var(--accent);
+    margin-bottom:14px;
+  }
+  .quote-text{
+    font-family:var(--serif);
+    font-size:1.25rem;
+    line-height:1.9;
+    letter-spacing:.03em;
+    color:var(--ink);
+  }
+  .quote-src{
+    margin-top:14px;
+    font-size:.82rem;
+    color:var(--ink-3);
+    text-align:right;
+  }
+
+  .mini-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .mini-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    min-width:0;
+  }
+  .mini-card h4{
+    font-family:var(--serif);
+    font-size:.9rem;
+    font-weight:700;
+    letter-spacing:.06em;
+    margin-bottom:12px;
+    color:var(--ink);
+  }
+  .mini-card ol{
+    list-style:none;
+    display:grid;
+    gap:9px;
+  }
+  .mini-card ol li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:.85rem;
+    color:var(--ink-2);
+  }
+  .mini-card ol li .n{
+    width:18px; height:18px;
+    border-radius:6px;
+    background:var(--paper-2);
+    color:var(--ink-3);
+    font-size:.68rem;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .mini-card ol li:first-child .n{
+    background:var(--accent);
+    color:#fff;
+  }
+
+  .mini-stat{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    padding:5px 0;
+  }
+  .mini-stat b{
+    font-family:var(--serif);
+    font-size:1.12rem;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .mini-stat span{
+    font-size:.75rem;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+
+  /* ---------- 书库 ---------- */
+  .catalog{
+    position:relative;
+    padding-top:72px;
+    padding-bottom:96px;
+  }
+  .catalog::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(620px 420px at 5% 15%, rgba(164,64,47,.05), transparent 70%),
+      radial-gradient(620px 420px at 95% 85%, rgba(74,107,122,.06), transparent 70%);
+    pointer-events:none;
+  }
+  .catalog > .container{
+    position:relative;
+    z-index:1;
+  }
+
+  .section-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:30px;
+  }
+  .section-head h2{
+    font-family:var(--serif);
+    font-size:2rem;
+    font-weight:700;
+    letter-spacing:.04em;
+  }
+  .section-head p{
+    margin-top:8px;
+    font-size:.88rem;
+    color:var(--ink-3);
+  }
+  .more{
+    font-size:.88rem;
+    color:var(--accent);
+    text-decoration:none;
+    padding-bottom:2px;
+    border-bottom:1px solid rgba(164,64,47,.3);
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .more:hover{ border-bottom-color:var(--accent); }
+
+  .catalog-layout{
+    display:grid;
+    grid-template-columns:240px minmax(0, 1fr);
+    gap:40px;
+    align-items:start;
+  }
+
+  /* 侧栏 */
+  .sidebar{
+    position:sticky;
+    top:88px;
+    display:grid;
+    gap:16px;
+    min-width:0;
+  }
+  .side-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+  }
+  .side-card h3{
+    font-family:var(--serif);
+    font-size:.98rem;
+    font-weight:700;
+    letter-spacing:.05em;
+    margin-bottom:14px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .cat-link{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:9px 10px;
+    border-radius:9px;
+    font-size:.87rem;
+    color:var(--ink-2);
+    text-decoration:none;
+    transition:.2s;
+  }
+  .cat-link:hover{
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .cat-link .count{
+    font-size:.78rem;
+    color:var(--ink-3);
+  }
+  .cat-link:hover .count{ color:var(--accent); }
+
+  .update-list{
+    list-style:none;
+    display:grid;
+    gap:12px;
+  }
+  .update-list li{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .update-list a{
+    font-size:.87rem;
+    color:var(--ink);
+    text-decoration:none;
+    font-family:var(--serif);
+    font-weight:600;
+  }
+  .update-list a:hover{ color:var(--accent); }
+  .update-list span{
+    font-size:.73rem;
+    color:var(--ink-3);
+  }
+
+  .translator{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:7px 0;
+  }
+  .avatar{
+    width:32px; height:32px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif);
+    font-size:.8rem;
+    color:#fff;
+    flex-shrink:0;
+  }
+  .translator .name{
+    font-size:.85rem;
+    color:var(--ink);
+    font-weight:600;
+  }
+  .translator .role{
+    font-size:.72rem;
+    color:var(--ink-3);
+  }
+
+  /* 主区域 */
+  .filters{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:24px;
+  }
+  .filter{
+    padding:9px 21px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-2);
+    font-size:.87rem;
+    font-family:var(--sans);
+    cursor:pointer;
+    transition:.2s;
+  }
+  .filter:hover{ border-color:rgba(164,64,47,.35); color:var(--accent); }
+  .filter.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+    font-weight:600;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:22px;
+  }
+
+  /* 卡片 */
+  .book{
+    display:flex;
+    flex-direction:column;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:16px;
+    text-decoration:none;
+    color:inherit;
+    transition:transform .28s cubic-bezier(.2,.8,.3,1),
+               box-shadow .28s, border-color .28s;
+    min-width:0;
+  }
+  .book:hover{
+    transform:translateY(-6px);
+    border-color:rgba(164,64,47,.22);
+    box-shadow:0 22px 44px -24px rgba(30,34,39,.4);
+  }
+
+  .cover{
+    position:relative;
+    aspect-ratio:4 / 5;
+    border-radius:12px;
+    background:linear-gradient(150deg, var(--c1), var(--c2));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);
+    transition:box-shadow .28s;
+  }
+  .book:hover .cover{
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),
+               0 16px 32px -16px rgba(30,34,39,.55);
+  }
+  .cover::before{
+    content:"";
+    position:absolute;
+    left:14px; top:12px; bottom:12px;
+    width:1.5px;
+    border-radius:2px;
+    background:rgba(255,255,255,.3);
+  }
+  .cover::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(115deg, rgba(255,255,255,.2), transparent 44%);
+    pointer-events:none;
+  }
+  .cover-text{
+    writing-mode:vertical-rl;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    position:relative;
+    z-index:1;
+  }
+  .cover-text .t{
+    font-family:var(--serif);
+    font-size:1.45rem;
+    font-weight:700;
+    letter-spacing:.16em;
+    color:#fff;
+    text-shadow:0 2px 12px rgba(0,0,0,.32);
+  }
+  .cover-text .a{
+    font-family:var(--serif);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    color:rgba(255,255,255,.76);
+  }
+  .stamp{
+    position:absolute;
+    right:12px; bottom:12px;
+    z-index:1;
+    width:24px; height:24px;
+    border-radius:6px;
+    border:1.5px solid rgba(255,255,255,.5);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif);
+    font-size:.68rem;
+    color:rgba(255,255,255,.88);
+  }
+
+  .info{
+    display:flex;
+    flex-direction:column;
+    padding:14px 4px 3px;
+    flex:1;
+    min-width:0;
+  }
+  .info h3{
+    font-family:var(--serif);
+    font-size:1.1rem;
+    font-weight:700;
+    letter-spacing:.03em;
+  }
+  .meta{
+    margin-top:5px;
+    font-size:.78rem;
+    color:var(--ink-3);
+  }
+  .desc{
+    margin-top:9px;
+    font-size:.84rem;
+    line-height:1.7;
+    color:var(--ink-2);
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .tags{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:12px;
+  }
+  .tag{
+    font-size:.71rem;
+    padding:3px 9px;
+    border-radius:6px;
+    background:var(--paper-2);
+    color:var(--ink-2);
+  }
+  .progress{ margin-top:auto; padding-top:12px; }
+  .ph{
+    display:flex;
+    justify-content:space-between;
+    font-size:.71rem;
+    color:var(--ink-3);
+    margin-bottom:6px;
+  }
+  .ph b{ color:var(--ink-2); font-weight:600; }
+  .bar{
+    height:4px;
+    border-radius:99px;
+    background:#eee9e0;
+    overflow:hidden;
+  }
+  .bar i{
+    display:block;
+    height:100%;
+    border-radius:99px;
+    background:linear-gradient(90deg, var(--c1), var(--c2));
+  }
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:44px 0 52px;
+    text-align:center;
+  }
+  footer p{
+    font-family:var(--serif);
+    font-size:.95rem;
+    letter-spacing:.08em;
+    color:var(--ink-2);
+  }
+  footer .copy{
+    margin-top:10px;
+    font-family:var(--sans);
+    font-size:.78rem;
+    letter-spacing:.04em;
+    color:var(--ink-3);
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:1100px){
+    .catalog-layout{ grid-template-columns:1fr; }
+    .sidebar{ position:static; }
+  }
+
+  @media (max-width:1024px){
+    .hero-grid{ grid-template-columns:1fr; gap:36px; }
+    .hero::after{ display:none; }
+    .hero-left{ text-align:center; }
+    .sub{ margin-left:auto; margin-right:auto; }
+    .search{ margin-left:auto; margin-right:auto; }
+    .stats{ justify-content:center; }
+    .stat{ align-items:center; }
+    .hero-right{ max-width:620px; margin-left:auto; margin-right:auto; width:100%; }
+  }
+
+  @media (max-width:720px){
+    .menu{ display:none; }
+    .btn-ghost{ margin-left:auto; }
+    .hero{ padding-top:64px; padding-bottom:56px; }
+    .section-head h2{ font-size:1.6rem; }
+    .grid{ grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:16px; }
+  }
+
+  @media (max-width:520px){
+    .mini-row{ grid-template-columns:1fr; }
+    .stats{ gap:28px; }
+    .stat b{ font-size:26px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 导航 -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="logo"><span class="seal">译</span>典籍译馆</a>
+      <nav class="menu">
+        <a href="#" class="active">首页</a>
+        <a href="#">书库</a>
+        <a href="#">译者</a>
+        <a href="#">关于</a>
+      </nav>
+      <a href="#" class="btn-ghost">登录</a>
+    </div>
+  </header>
+
+  <!-- Hero：双栏 -->
+  <section class="hero">
+    <div class="container hero-grid">
+
+      <!-- 左：标题 + 搜索 + 统计 -->
+      <div class="hero-left">
+        <span class="eyebrow">古籍 · 今译 · 解读</span>
+        <h1>让千年典籍<br><em>触手可及</em></h1>
+        <p class="sub">
+          从《论语》到《史记》，从《诗经》到《楚辞》——
+          我们以严谨的校勘与流畅的白话，让古老的文字重新呼吸。
+        </p>
+
+        <div class="search">
+          <input type="text" id="searchInput" placeholder="搜索书名、作者或名句…">
+          <button type="button">搜索</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b>128</b><span>收录典籍</span></div>
+          <div class="stat"><b>380<span class="unit">万</span></b><span>已译字数</span></div>
+          <div class="stat"><b>46</b><span>参与译者</span></div>
+        </div>
+      </div>
+
+      <!-- 右：名句 + 热门 + 数据 -->
+      <div class="hero-right">
+        <div class="quote-card">
+          <div class="quote-label">每日一句</div>
+          <p class="quote-text">学而时习之，不亦说乎？<br>有朋自远方来，不亦乐乎？</p>
+          <div class="quote-src">——《论语 · 学而》</div>
+        </div>
+
+        <div class="mini-row">
+          <div class="mini-card">
+            <h4>本周热门</h4>
+            <ol>
+              <li><span class="n">1</span>论语</li>
+              <li><span class="n">2</span>道德经</li>
+              <li><span class="n">3</span>史记</li>
+            </ol>
+          </div>
+          <div class="mini-card">
+            <h4>翻译进度</h4>
+            <div class="mini-stat"><b>380万</b><span>已译字数</span></div>
+            <div class="mini-stat"><b>46</b><span>参与译者</span></div>
+            <div class="mini-stat"><b>128</b><span>收录典籍</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 书库：侧栏 + 网格 -->
+  <main class="catalog">
+    <div class="container">
+
+      <div class="section-head">
+        <div>
+          <h2>典籍书库</h2>
+          <p>按经、史、子、集四部分类，持续更新中</p>
+        </div>
+        <a href="#" class="more">查看全部 →</a>
+      </div>
+
+      <div class="catalog-layout">
+
+        <!-- 侧栏 -->
+        <aside class="sidebar">
+
+          <div class="side-card">
+            <h3>按部类浏览</h3>
+            <a class="cat-link" href="#"><span>经部</span><span class="count">32</span></a>
+            <a class="cat-link" href="#"><span>史部</span><span class="count">28</span></a>
+            <a class="cat-link" href="#"><span>子部</span><span class="count">36</span></a>
+            <a class="cat-link" href="#"><span>集部</span><span class="count">32</span></a>
+          </div>
+
+          <div class="side-card">
+            <h3>最新译成</h3>
+            <ul class="update-list">
+              <li><a href="#">大学 · 全本</a><span>2 小时前</span></li>
+              <li><a href="#">孙子兵法 · 全本</a><span>昨天</span></li>
+              <li><a href="#">红楼梦 · 前八十回</a><span>3 天前</span></li>
+            </ul>
+          </div>
+
+          <div class="side-card">
+            <h3>译者推荐</h3>
+            <div class="translator">
+              <span class="avatar" style="background:#8a6a4a">陈</span>
+              <div><div class="name">陈砚秋</div><div class="role">经部 · 译 12 部</div></div>
+            </div>
+            <div class="translator">
+              <span class="avatar" style="background:#4a6b7a">林</span>
+              <div><div class="name">林知远</div><div class="role">史部 · 译 9 部</div></div>
+            </div>
+            <div class="translator">
+              <span class="avatar" style="background:#7a6a8a">苏</span>
+              <div><div class="name">苏晚晴</div><div class="role">集部 · 译 15 部</div></div>
+            </div>
+          </div>
+
+        </aside>
+
+        <!-- 主区域 -->
+        <section>
+          <div class="filters" id="filters">
+            <button class="filter active" data-cat="all">全部</button>
+            <button class="filter" data-cat="经">经部</button>
+            <button class="filter" data-cat="史">史部</button>
+            <button class="filter" data-cat="子">子部</button>
+            <button class="filter" data-cat="集">集部</button>
+          </div>
+
+          <div class="grid" id="grid">
+
+            <!-- 论语 -->
+            <a href="#" class="book" data-cat="经" data-title="论语" style="--c1:#8a6a4a;--c2:#5c4530">
+              <div class="cover">
+                <div class="cover-text"><span class="t">论语</span><span class="a">孔子弟子</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>论语</h3>
+                <p class="meta">春秋 · 孔子弟子及再传弟子</p>
+                <p class="desc">孔子弟子辑录的语录体经典，记录孔子及其弟子言行，儒家思想的核心典籍。</p>
+                <div class="tags"><span class="tag">儒家</span><span class="tag">语录体</span></div>
+                <div class="progress">
+                  <div class="ph"><span>全本已译</span><b>100%</b></div>
+                  <div class="bar"><i style="width:100%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 诗经 -->
+            <a href="#" class="book" data-cat="经" data-title="诗经" style="--c1:#6b8a5a;--c2:#45603a">
+              <div class="cover">
+                <div class="cover-text"><span class="t">诗经</span><span class="a">佚名</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>诗经</h3>
+                <p class="meta">先秦 · 佚名</p>
+                <p class="desc">中国最早的诗歌总集，收录西周至春秋诗歌三百余篇，风、雅、颂各具其美。</p>
+                <div class="tags"><span class="tag">诗歌总集</span><span class="tag">风雅颂</span></div>
+                <div class="progress">
+                  <div class="ph"><span>全本已译</span><b>100%</b></div>
+                  <div class="bar"><i style="width:100%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 孟子 -->
+            <a href="#" class="book" data-cat="经" data-title="孟子" style="--c1:#4a6b7a;--c2:#2c4552">
+              <div class="cover">
+                <div class="cover-text"><span class="t">孟子</span><span class="a">孟轲</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>孟子</h3>
+                <p class="meta">战国 · 孟轲及其弟子</p>
+                <p class="desc">记录孟子言行的语录体著作，以“仁政”“性善”为核心，气势磅礴，雄辩有力。</p>
+                <div class="tags"><span class="tag">儒家</span><span class="tag">性善论</span></div>
+                <div class="progress">
+                  <div class="ph"><span>已译进度</span><b>94%</b></div>
+                  <div class="bar"><i style="width:94%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 大学 -->
+            <a href="#" class="book" data-cat="经" data-title="大学" style="--c1:#7a6a4a;--c2:#4f432c">
+              <div class="cover">
+                <div class="cover-text"><span class="t">大学</span><span class="a">曾子</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>大学</h3>
+                <p class="meta">战国 · 曾子及其门人</p>
+                <p class="desc">四书之一，以“明明德、亲民、止于至善”为纲，阐述儒家修身治世之道。</p>
+                <div class="tags"><span class="tag">四书</span><span class="tag">修身</span></div>
+                <div class="progress">
+                  <div class="ph"><span>全本已译</span><b>100%</b></div>
+                  <div class="bar"><i style="width:100%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 史记 -->
+            <a href="#" class="book" data-cat="史" data-title="史记" style="--c1:#8c4a45;--c2:#5e2f2c">
+              <div class="cover">
+                <div class="cover-text"><span class="t">史记</span><span class="a">司马迁</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>史记</h3>
+                <p class="meta">西汉 · 司马迁</p>
+                <p class="desc">中国第一部纪传体通史，记述上起黄帝、下至汉武帝三千余年的历史。</p>
+                <div class="tags"><span class="tag">纪传体</span><span class="tag">通史</span></div>
+                <div class="progress">
+                  <div class="ph"><span>已译进度</span><b>86%</b></div>
+                  <div class="bar"><i style="width:86%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 资治通鉴 -->
+            <a href="#" class="book" data-cat="史" data-title="资治通鉴" style="--c1:#46557a;--c2:#262f4c">
+              <div class="cover">
+                <div class="cover-text"><span class="t">资治通鉴</span><span class="a">司马光</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>资治通鉴</h3>
+                <p class="meta">北宋 · 司马光 主编</p>
+                <p class="desc">编年体通史巨著，取“鉴于往事，有资于治道”之意，历十九年而成。</p>
+                <div class="tags"><span class="tag">编年体</span><span class="tag">通史</span></div>
+                <div class="progress">
+                  <div class="ph"><span>已译进度</span><b>62%</b></div>
+                  <div class="bar"><i style="width:62%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 战国策 -->
+            <a href="#" class="book" data-cat="史" data-title="战国策" style="--c1:#7a7a44;--c2:#4c4c26">
+              <div class="cover">
+                <div class="cover-text"><span class="t">战国策</span><span class="a">刘向 编</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>战国策</h3>
+                <p class="meta">西汉 · 刘向 编订</p>
+                <p class="desc">记述战国时期纵横家言行的史料汇编，善用寓言与辞辩，文采斐然。</p>
+                <div class="tags"><span class="tag">纵横家</span><span class="tag">国别体</span></div>
+                <div class="progress">
+                  <div class="ph"><span>已译进度</span><b>78%</b></div>
+                  <div class="bar"><i style="width:78%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 道德经 -->
+            <a href="#" class="book" data-cat="子" data-title="道德经" style="--c1:#3d5f66;--c2:#213439">
+              <div class="cover">
+                <div class="cover-text"><span class="t">道德经</span><span class="a">老子</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>道德经</h3>
+                <p class="meta">春秋 · 老子</p>
+                <p class="desc">老子所著五千言，以“道”为核心，构建了影响深远的道家哲学体系。</p>
+                <div class="tags"><span class="tag">道家</span><span class="tag">韵文</span></div>
+                <div class="progress">
+                  <div class="ph"><span>全本已译</span><b>100%</b></div>
+                  <div class="bar"><i style="width:100%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 庄子 -->
+            <a href="#" class="book" data-cat="子" data-title="庄子" style="--c1:#5a5f88;--c2:#363a5c">
+              <div class="cover">
+                <div class="cover-text"><span class="t">庄子</span><span class="a">庄周</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>庄子</h3>
+                <p class="meta">战国 · 庄周及其后学</p>
+                <p class="desc">以寓言写哲思，汪洋恣肆，追求精神的自由与超脱，道家思想的另一高峰。</p>
+                <div class="tags"><span class="tag">道家</span><span class="tag">寓言</span></div>
+                <div class="progress">
+                  <div class="ph"><span>已译进度</span><b>72%</b></div>
+                  <div class="bar"><i style="width:72%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 世说新语 -->
+            <a href="#" class="book" data-cat="子" data-title="世说新语" style="--c1:#7a6a8a;--c2:#4e4259">
+              <div class="cover">
+                <div class="cover-text"><span class="t">世说新语</span><span class="a">刘义庆</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>世说新语</h3>
+                <p class="meta">南朝宋 · 刘义庆</p>
+                <p class="desc">记述汉末至东晋名士的言行轶事，笔调清峻，志人小说的巅峰之作。</p>
+                <div class="tags"><span class="tag">志人小说</span><span class="tag">笔记</span></div>
+                <div class="progress">
+                  <div class="ph"><span>已译进度</span><b>90%</b></div>
+                  <div class="bar"><i style="width:90%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 山海经 -->
+            <a href="#" class="book" data-cat="子" data-title="山海经" style="--c1:#3f6b5a;--c2:#234035">
+              <div class="cover">
+                <div class="cover-text"><span class="t">山海经</span><span class="a">佚名</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>山海经</h3>
+                <p class="meta">先秦 · 佚名</p>
+                <p class="desc">先秦地理神话志怪之书，记述山川、异兽与远古传说，想象瑰奇。</p>
+                <div class="tags"><span class="tag">神话</span><span class="tag">地理志</span></div>
+                <div class="progress">
+                  <div class="ph"><span>已译进度</span><b>58%</b></div>
+                  <div class="bar"><i style="width:58%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 孙子兵法 -->
+            <a href="#" class="book" data-cat="子" data-title="孙子兵法" style="--c1:#6a5a3a;--c2:#423626">
+              <div class="cover">
+                <div class="cover-text"><span class="t">孙子兵法</span><span class="a">孙武</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>孙子兵法</h3>
+                <p class="meta">春秋 · 孙武</p>
+                <p class="desc">现存最早的兵书，十三篇论战争之道，“知彼知己，百战不殆”影响深远。</p>
+                <div class="tags"><span class="tag">兵家</span><span class="tag">十三篇</span></div>
+                <div class="progress">
+                  <div class="ph"><span>全本已译</span><b>100%</b></div>
+                  <div class="bar"><i style="width:100%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 楚辞 -->
+            <a href="#" class="book" data-cat="集" data-title="楚辞" style="--c1:#8a5a78;--c2:#5c3a50">
+              <div class="cover">
+                <div class="cover-text"><span class="t">楚辞</span><span class="a">屈原 等</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>楚辞</h3>
+                <p class="meta">战国 · 屈原、宋玉等</p>
+                <p class="desc">屈原等人创作的诗歌总集，句式参差，浪漫瑰丽，开楚辞体之先河。</p>
+                <div class="tags"><span class="tag">楚辞体</span><span class="tag">浪漫主义</span></div>
+                <div class="progress">
+                  <div class="ph"><span>已译进度</span><b>65%</b></div>
+                  <div class="bar"><i style="width:65%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 唐诗三百首 -->
+            <a href="#" class="book" data-cat="集" data-title="唐诗三百首" style="--c1:#a05a44;--c2:#6e3a2a">
+              <div class="cover">
+                <div class="cover-text"><span class="t">唐诗三百首</span><span class="a">蘅塘退士</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>唐诗三百首</h3>
+                <p class="meta">清 · 蘅塘退士 编</p>
+                <p class="desc">唐诗普及读本，收录七十七家诗作三百一十篇，脍炙人口，家弦户诵。</p>
+                <div class="tags"><span class="tag">唐诗</span><span class="tag">选本</span></div>
+                <div class="progress">
+                  <div class="ph"><span>全本已译</span><b>100%</b></div>
+                  <div class="bar"><i style="width:100%"></i></div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 红楼梦 -->
+            <a href="#" class="book" data-cat="集" data-title="红楼梦" style="--c1:#8a4a5a;--c2:#5c2e3a">
+              <div class="cover">
+                <div class="cover-text"><span class="t">红楼梦</span><span class="a">曹雪芹</span></div>
+                <span class="stamp">译</span>
+              </div>
+              <div class="info">
+                <h3>红楼梦</h3>
+                <p class="meta">清 · 曹雪芹</p>
+                <p class="desc">中国古典小说巅峰之作，以贾府兴衰写世情百态，含蓄蕴藉，余味无穷。</p>
+                <div class="tags"><span class="tag">章回小说</span><span class="tag">世情</span></div>
+                <div class="progress">
+                  <div class="ph"><span>已译进度</span><b>54%</b></div>
+                  <div class="bar"><i style="width:54%"></i></div>
+                </div>
+              </div>
+            </a>
+
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer>
+    <div class="container">
+      <p>典籍译馆 · 让古籍活在当下</p>
+      <p class="copy">© 2025 典籍译馆 · 本站译文仅供学习与交流</p>
+    </div>
+  </footer>
+
+  <script>
+    const filters = document.querySelectorAll('.filter');
+    const books = document.querySelectorAll('.book');
+    const searchInput = document.getElementById('searchInput');
+    let currentCat = 'all';
+
+    function applyFilter() {
+      const q = searchInput.value.trim();
+      books.forEach(book => {
+        const matchCat = currentCat === 'all' || book.dataset.cat === currentCat;
+        const matchQuery = !q || book.dataset.title.includes(q);
+        book.style.display = (matchCat && matchQuery) ? '' : 'none';
+      });
+    }
+
+    filters.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filters.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCat = btn.dataset.cat;
+        applyFilter();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+  </script>
+
+</body>
+</html>
